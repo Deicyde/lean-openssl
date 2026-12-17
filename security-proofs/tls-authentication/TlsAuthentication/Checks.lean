@@ -82,7 +82,16 @@ run_cmd do
       ``Experiment.ReferenceEnd.evidence, ``Experiment.accepted_evidence,
       ``Experiment.covered_accepted_evidence, ``Experiment.missingFlight_impossible,
       ``Experiment.missingFlight_zero, ``Experiment.risk_bound_four,
-      ``Experiment.risk_bound_covered] do
+      ``Experiment.risk_bound_covered,
+      ``Targets.Game.FullSpec, ``Targets.Game.Clock, ``Targets.Game.HostUse,
+      ``Foundations.Deployment.game, ``Foundations.Registered, ``Foundations.IndependentCoins,
+      ``Foundations.TrustPolicy, ``Foundations.HonestServer, ``Foundations.EndpointSize,
+      ``Foundations.Advantages.Nonnegative, ``Foundations.GeneratorSecurity,
+      ``Foundations.AuthorityIntegrity, ``Foundations.SignatureSecurity,
+      ``Foundations.TranscriptHashSecurity, ``Foundations.KeyExchangeSecurity,
+      ``Foundations.KeyScheduleSecurity, ``Foundations.FinishedSecurity,
+      ``Foundations.RecordSecurity, ``Foundations.Interoperates, ``Foundations.Recording,
+      ``Foundations.Model, ``Foundations.Reductions, ``Foundations.Security, ``Foundations.budget] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

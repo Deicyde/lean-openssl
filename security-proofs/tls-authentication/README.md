@@ -12,6 +12,14 @@ leaf key, and the corresponding application secrets in both directions. The rema
 terms concern authorization, cryptography and coverage of implementation equivalence.
 The experiment covers one client connection. An honest peer model remains to be built.
 
+## Conditional theorem
+
+[**Theorem and proof assignments**](CONDITIONAL.md) give the explicit environmental
+and primitive-game hypotheses for [first-connect authentication](TlsAuthentication/Conditional.lean#L157).
+**Both end theorems and seven intermediate proofs contain `sorry`.** The package root
+imports [the definitions](TlsAuthentication/Foundations.lean) only. To elaborate the
+open statements separately, run `lake build +TlsAuthentication.Conditional:olean`.
+
 ## Open proof targets
 
 [**Proof handoff**](PROOF_TARGETS.md) lists the agent assignments and the exact

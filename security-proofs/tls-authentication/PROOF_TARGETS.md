@@ -1,5 +1,10 @@
 # TLS 1.3 server authentication at first connect
 
+**Current proof entry point.** See the [conditional theorem and hypotheses](CONDITIONAL.md)
+for the nine admitted proof assignments. This document describes the underlying target
+and more general experiment. The conditional theorem fixes the circuit interpreter and
+uses a server with atomic release of each successful signature and its Finished flight.
+
 **Status — open specification.** Start with [`Game.FullSpec`](TlsAuthentication/Targets.lean#L139).
 The declarations under [Targets](TlsAuthentication/Targets) define propositions. Importing them
 checks that the statements are well formed. No theorem in those files asserts that they hold.
@@ -226,5 +231,6 @@ lake env leanchecker --fresh --verbose TlsAuthentication
 Build each new module explicitly, for example `lake build +TlsAuthentication.Proofs.Assemble:olean`.
 Import finished proof modules from the package root so the default build and fresh replay
 include them. Inspect `#print axioms` on each **theorem** and extend [Checks](TlsAuthentication/Checks.lean).
-Use no proof holes, new axioms or opaque security oracles. A conditional result must list
+Remove the designated proof holes as each task closes. Introduce no axioms or opaque
+security oracles. A conditional result must list
 its remaining hypotheses. A checked definition is never evidence of its own truth.
