@@ -48,6 +48,19 @@ example (before later : List Experiment.ServerSend) :
   apply Composition.Branch.ask
   exact Composition.Branch.stop
 
+-- No freshness predicate, server log, or assumed successful handshake trace is
+-- needed to recover a reported leaf from the original API's successful return.
+example {address : Vector UInt8 4} {x : Experiment.Sample} {v : Experiment.Observation}
+    (run : Composition.execute (spec address) x.input = .done v)
+    (success : (Call.connect, Result.ret 1) ∈ v.log) :
+    ∃ key, Experiment.ReportedKey v.events key := by
+  have branch := (Composition.execute_iff.mp run).1
+  obtain ⟨sent, accepted⟩ := (Experiment.acceptance_iff (p := x.schedule) (past := []) branch).mpr success
+  obtain ⟨last, w, reached, _, evidence⟩ := Experiment.accepted_evidence run accepted
+  obtain ⟨_, _, _, events⟩ := reached
+  rw [← events]
+  exact ⟨w.key, evidence.reported⟩
+
 -- Keep the public results free of proof holes and additional trust assumptions.
 run_cmd do
   for name in [``authentication_checks_required, ``Flight.Checked.rsa, ``Flight.Checked.installed,
@@ -62,7 +75,14 @@ run_cmd do
       ``Experiment.accepted_reference, ``Experiment.failure_iff_no_partner,
       ``Experiment.empty_history, ``Experiment.risk_eq, ``Experiment.risk_le,
       ``Experiment.Aligned.agree, ``Experiment.partner_of_aligned,
-      ``Experiment.rsa_new_message, ``Experiment.failure_cases, ``Experiment.risk_bound] do
+      ``Experiment.rsa_new_message, ``Experiment.failure_cases, ``Experiment.risk_bound,
+      ``Flight.Checked.reported, ``Bridge.resume_segment, ``Bridge.Segment.installs,
+      ``Bridge.segment_good, ``Bridge.drain_good, ``Bridge.receive_records_good,
+      ``Bridge.continue_good, ``Bridge.safe_step, ``Bridge.plays_safe,
+      ``Experiment.ReferenceEnd.evidence, ``Experiment.accepted_evidence,
+      ``Experiment.covered_accepted_evidence, ``Experiment.missingFlight_impossible,
+      ``Experiment.missingFlight_zero, ``Experiment.risk_bound_four,
+      ``Experiment.risk_bound_covered] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

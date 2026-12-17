@@ -28,10 +28,10 @@ private theorem host_bind (a : Answers) (n : HostOp → Nat)
     rw [HostComp.bind, HostComp.runFrom, HostComp.runFrom]
     exact ih _ _
 
-private def Ends (p : PartialComp α) (x : α) : Prop :=
+@[expose] public def Ends (p : PartialComp α) (x : α) : Prop :=
   ∃ (a : Answers) (n : HostOp → Nat), (p.run.runFrom a n).1 = .done x
 
-private theorem split_bind {p : PartialComp α} {f : α → PartialComp β} {y : β}
+public theorem split_bind {p : PartialComp α} {f : α → PartialComp β} {y : β}
     (h : Ends (p >>= f) y) : ∃ x, Ends p x ∧ Ends (f x) y := by
   obtain ⟨a, n, h⟩ := h
   change ((p.run >>= fun r => match r with
@@ -44,27 +44,27 @@ private theorem split_bind {p : PartialComp α} {f : α → PartialComp β} {y :
     rw [hx] at h
     exact ⟨x, ⟨a, n, hx⟩, ⟨a, _, h⟩⟩
 
-private theorem pure_end {x y : α} (h : Ends (pure x) y) : x = y := by
+public theorem pure_end {x y : α} (h : Ends (pure x) y) : x = y := by
   obtain ⟨a, n, e⟩ := h
   exact Partial.done.inj (show Partial.done x = .done y from e)
 
-private def Reached (p : Op α) (env : Env) (st : State) (x : α) (last : State) : Prop :=
+@[expose] public def Reached (p : Op α) (env : Env) (st : State) (x : α) (last : State) : Prop :=
   Ends ((p.run env).run st) (x, last)
 
 variable {env : Env} {st last : State}
 
-private theorem op_bind {p : Op α} {f : α → Op β} {y : β}
+public theorem op_bind {p : Op α} {f : α → Op β} {y : β}
     (h : Reached (p >>= f) env st y last) :
     ∃ x mid, Reached p env st x mid ∧ Reached (f x) env mid y last := by
   change Ends (((p.run env).run st) >>= fun (x, mid) => ((f x).run env).run mid) (y, last) at h
   obtain ⟨⟨x, mid⟩, hp, hf⟩ := split_bind h
   exact ⟨x, mid, hp, hf⟩
 
-private theorem op_pure {x y : α} (h : Reached (pure x) env st y last) :
+public theorem op_pure {x y : α} (h : Reached (pure x) env st y last) :
     x = y ∧ st = last :=
   Prod.mk.inj (pure_end (x := (x, st)) (y := (y, last)) h)
 
-private theorem call_bind {p : CallOp α} {f : α → CallOp β} {y : β}
+public theorem call_bind {p : CallOp α} {f : α → CallOp β} {y : β}
     (h : Reached (p >>= f).run env st (some y) last) :
     ∃ x mid, Reached p.run env st (some x) mid ∧ Reached (f x).run env mid (some y) last := by
   change Reached (p.run >>= fun z => match z with

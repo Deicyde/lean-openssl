@@ -5,10 +5,12 @@ This package proves adaptive composition for Axiom's existing
 it to an initial TLS connection. It imports the original [TLS specification](../../spec/Spec.lean).
 All changes are confined to this package. No concrete WASM implementation is bundled here.
 
-**Status.** The composition theorem and a decomposition of authentication failure are
-proved. A small probability of accepting without an authorized peer remains to be proved.
-The experiment covers a single client connection. Other sessions can be represented in
-the environment, but a model that generates honest peer histories is still needed.
+**Status.** [`Experiment.missingFlight_zero`](TlsAuthentication/MissingFlight.lean#L126)
+proves the driver term is exactly zero. Every first successful connect in the modeled
+schedule has a checked reference handshake, a reported certificate with the validated
+leaf key, and the corresponding application secrets in both directions. The remaining
+terms concern authorization, cryptography and coverage of implementation equivalence.
+The experiment covers one client connection. An honest peer model remains to be built.
 
 ## Reproduce
 
@@ -81,15 +83,51 @@ The game supplies the server sends and freshness and authorization predicates. T
 may be arbitrary for substitution. A security proof has to justify their semantics.
 An empty send history makes every fresh acceptance a failure.
 
+## Why the driver term is zero
+
+[**`accepted_evidence`**](TlsAuthentication/MissingFlight.lean#L98) starts from a run of
+the original client API and an observation identifying a successful connect. It derives
+the witness required by the existing [`Evidence`](TlsAuthentication/Obligations.lean)
+definition. It requires no freshness, authorization, signing-log or coverage premise.
+[**`missingFlight_impossible`**](TlsAuthentication/MissingFlight.lean#L119) rules out
+the old event on each individual tape. Consequently, for every finite law in this
+package, every sampling function and every policy, Lean proves
+
+```lean
+d.probability (AtAccept address sample policy MissingFlight) = 0
+```
+
+The proof connects four parts of the driver.
+
+1. [Setup and the schedule](TlsAuthentication/MissingFlight.lean#L27) establish the
+   [invariant](TlsAuthentication/Invariant.lean). The [API proof](TlsAuthentication/Api.lean)
+   includes failed calls and retries. A failed connection cannot later accept.
+2. [Reading records](TlsAuthentication/RecordIteration.lean) preserves the suspended
+   program across fragments, alerts and incomplete reads. [Dispatch](TlsAuthentication/NextMessage.lean)
+   checks that the decoded message has a type requested by the continuation.
+3. [Delivery](TlsAuthentication/Delivery.lean) records the message and resumes the
+   [actual driver](TlsAuthentication/Resume.lean). [The last receive](TlsAuthentication/FlightPath.lean)
+   must be Finished. Its record boundary leaves no more buffered handshake bytes.
+   Both final key changes occur in the same uninterrupted sequence of actions.
+4. [Certificate parsing](TlsAuthentication/CertificateEvent.lean) connects the leaf
+   accepted by validation to the separate event decoder, even though reporting happens
+   before validation. The invariant requires event membership. It does not assert that
+   the event list uniquely determines the ordered wire transcript.
+
+The [implementation corollary](TlsAuthentication/MissingFlight.lean#L109) still requires
+coverage. The recovered secrets belong to the replayed reference state. The proof
+does not show that a successful handshake exists for every configuration.
+
 ## Where the security proof stands
 
-[**`Experiment.risk_bound`**](TlsAuthentication/Obligations.lean#L139) bounds the
-implementation risk by the sum of five event probabilities. The first four concern
-fresh accepting reference executions. There are no numerical bounds on these terms yet.
+[**`Experiment.risk_bound_four`**](TlsAuthentication/MissingFlight.lean#L135) removes
+`MissingFlight` from the [original five-term bound](TlsAuthentication/Obligations.lean#L139).
+The first three remaining events concern fresh accepting reference executions. With
+coverage on every positive-weight tape, [`risk_bound_covered`](TlsAuthentication/MissingFlight.lean#L147)
+also removes the fourth term.
 
 | Event | Remaining proof obligation |
 | --- | --- |
-| `MissingFlight` | Connect the full record driver, including input parsing and suspension, to a checked handshake with the reported key and installed secrets. |
 | `Unauthorized` | Justify the service-to-key binding under explicit trust, clock and issuance assumptions. |
 | `NewMessage` | Relate accepted, previously unsigned bytes to an appropriate signature game for the negotiated scheme. |
 | `Unmatched` | For a previously signed input, prove a prior matching server send or bound the failures of transcript binding, freshness, key exchange and Finished authentication. |
