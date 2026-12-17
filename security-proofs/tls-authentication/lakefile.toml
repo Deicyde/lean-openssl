@@ -1,0 +1,11 @@
+name = "axm_tls_authentication"
+defaultTargets = ["TlsAuthentication"]
+leanOptions = { warningAsError = true }
+
+[[require]]
+name = "axm_spec"
+path = "../../spec"
+
+[[lean_lib]]
+name = "TlsAuthentication"
+globs = ["TlsAuthentication", "TlsAuthentication.Checks"]
