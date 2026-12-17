@@ -5,3 +5,6 @@ public import TlsAuthentication.Obligations
 public import TlsAuthentication.MissingFlight
 public import TlsAuthentication.Targets
 public import TlsAuthentication.Foundations
+public import TlsAuthentication.Assembly
+public import TlsAuthentication.Contract
+public import TlsAuthentication.Calibration

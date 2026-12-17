@@ -140,7 +140,7 @@ comparison preserves request sizes, host part boundaries and public failure bits
 @[expose] public def GeneratorSecurity (d : Deployment Ω S) (plan : ServicePlan S)
     (en : Enrollment Ω) (l : Limits) (epsilon : Rat) : Prop :=
   ∀ {Ξ : Type} (joint : Law Ξ) (project : Ξ → Ω) (tape : Ξ → Bytes),
-    Generator.Product d.law joint project tape l.work →
+    Generator.Product d.law joint project tape l.bytesPerPart →
     ∀ p, Oracle.Eligible l p →
       Oracle.Gap
         (joint.probability (fun ξ => Generator.Test d plan en (project ξ) p false (tape ξ)))

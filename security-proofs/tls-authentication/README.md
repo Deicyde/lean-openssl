@@ -10,15 +10,24 @@ proves the driver term is exactly zero. Every first successful connect in the mo
 schedule has a checked reference handshake, a reported certificate with the validated
 leaf key, and the corresponding application secrets in both directions. The remaining
 terms concern authorization, cryptography and coverage of implementation equivalence.
-The experiment covers one client connection. An honest peer model remains to be built.
+The experiment covers one client connection and an atomic, single-use server model.
 
 ## Conditional theorem
 
-[**Theorem and proof assignments**](CONDITIONAL.md) give the explicit environmental
-and primitive-game hypotheses for [first-connect authentication](TlsAuthentication/Conditional.lean#L157).
-**Both end theorems and seven intermediate proofs contain `sorry`.** The package root
-imports [the definitions](TlsAuthentication/Foundations.lean) only. To elaborate the
-open statements separately, run `lake build +TlsAuthentication.Conditional:olean`.
+[**The revised contract**](CONDITIONAL.md) separates a calibrated deployment
+from the six open proofs. The default package proves [generic assembly and
+implementation transfer](TlsAuthentication/Assembly.lean#L183-L213), the
+[quantitative relay consequence](TlsAuthentication/Assembly.lean#L297-L336)
+and [both deductions from six explicit tasks](TlsAuthentication/Contract.lean#L141-L165).
+The checked deployment goal [`Complete`](TlsAuthentication/Contract.lean#L168)
+requires an actual instance for the specified sampler, service and implementation.
+**No such instance is claimed.** [The example](TlsAuthentication/Calibration.lean)
+checks arithmetic only.
+
+[Conditional.lean](TlsAuthentication/Conditional.lean) is deliberately outside the
+default build. Its six `sorry` declarations are the remaining proof assignments.
+The headline corollaries in that file depend on those admissions. Check them with
+`lake build +TlsAuthentication.Conditional:olean`.
 
 ## Open proof targets
 

@@ -182,6 +182,11 @@ The separate hash assumption accounts for distinct transcripts sharing a digest.
   out.left.length = s.hash.L ∧ out.left ∉ asked ∧
     out.right = (Spec.Hmac.hmac s.hash key out.left).toList
 
+/-- Per traffic key, the profile permits sixteen seals. This is a constraint
+on one honest flight, independent of the size of the simulation circuit.
+The network adversary remains free to send additional records. -/
+@[expose] public def maxSeals : Nat := 16
+
 /-- Each encryption consumes the next sequence number and stores the entire
 returned record, including the authenticated header, under that number. -/
 public structure Seals where
@@ -205,6 +210,7 @@ public def sealPacket (s : Suite) (key iv : Bytes) (n : Nat) (packet : Bytes) : 
 Checking the underlying tag includes adversarial records causing distinct TLS alerts. -/
 public def authenticated (s : Suite) (key iv : Bytes) (n : Nat) (packet : Bytes) : Prop :=
   ∃ h : 8 ≤ iv.length, n < 2^64 - 1 ∧ 5 ≤ packet.length ∧
+    packet.length ≤ 5 + Spec.Tlsrecord.maxCiphertextLength ∧
     (Spec.Tlsrecord.aeadDecrypt s.aead key
       (Spec.Tlsrecord.perRecordNonce iv (UInt64.ofNat n) h)
       (packet.take 5) (packet.drop 5)).isSome = true

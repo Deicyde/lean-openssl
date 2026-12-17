@@ -63,6 +63,12 @@ example {address : Vector UInt8 4} {x : Experiment.Sample} {v : Experiment.Obser
 
 -- Keep the public results free of proof holes and additional trust assumptions.
 run_cmd do
+  let env ← Lean.getEnv
+  for declaration in [`TlsAuthentication.Conditional.origins,
+      `TlsAuthentication.Conditional.axiom_tls_server_authentication,
+      `TlsAuthentication.Conditional.complete_if_realizable] do
+    if env.contains declaration then
+      throwError "The checked root imported the open proof module ({declaration})."
   for name in [``authentication_checks_required, ``Flight.Checked.rsa, ``Flight.Checked.installed,
       ``certificate_binding, ``Runs.signature_checked, ``Runs.rsa_signature_checked,
       ``finished_iff, ``Runs.bind_iff, ``Flight.transcripts, ``handshake_driver_suffix,
@@ -91,7 +97,27 @@ run_cmd do
       ``Foundations.TranscriptHashSecurity, ``Foundations.KeyExchangeSecurity,
       ``Foundations.KeyScheduleSecurity, ``Foundations.FinishedSecurity,
       ``Foundations.RecordSecurity, ``Foundations.Interoperates, ``Foundations.Recording,
-      ``Foundations.Model, ``Foundations.Reductions, ``Foundations.Security, ``Foundations.budget] do
+      ``Foundations.Model, ``Foundations.Reductions, ``Foundations.Security, ``Foundations.budget,
+      ``Foundations.RandomizedEnrollment, ``Foundations.RandomizedEnrollment.covering_size,
+      ``Foundations.RandomizedEnrollment.no_fixed_service,
+      ``Foundations.RandomizedEnrollment.no_fixed_root,
+      ``Foundations.RandomizedEnrollment.no_constant_directory,
+      ``Foundations.Authority.accepts_of_path, ``Foundations.Authority.forgery_of_path,
+      ``Foundations.Signatures.accepts_of_evidence, ``Foundations.FramingSafe,
+      ``Foundations.Framing.standard_size, ``Foundations.Framing.wrapped_profile,
+      ``Foundations.Framing.initial_frame, ``Foundations.Adequate, ``Foundations.packet_capacity,
+      ``Foundations.branch_capacity, ``Foundations.observed_feed_capacity, ``Foundations.host_law,
+      ``Foundations.adversary_class, ``Foundations.bounded, ``Foundations.HonestServer.serverLocal,
+      ``Foundations.HonestServer.projection, ``Foundations.Resources.excludes_old_volume,
+      ``Foundations.Resources.records_work_independent, ``Foundations.Assurance,
+      ``Foundations.Channel.authenticated_of_unprotect,
+      ``Conditional.strong_bound, ``Conditional.refinement, ``Conditional.assemble,
+      ``Conditional.delivery_loss, ``Conditional.compose, ``Conditional.covered_success,
+      ``Conditional.assure, ``Conditional.model_of_origins, ``Conditional.Instance.connect,
+      ``Conditional.risk_from_six, ``Conditional.full_from_six, ``Conditional.complete_of_proofs,
+      ``Conditional.Complete.shared, ``Conditional.Realizable, ``Conditional.Complete,
+      ``Calibration.dimensions, ``Calibration.feasible_arithmetic,
+      ``Calibration.rejects_weak_coverage] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

@@ -1,122 +1,85 @@
-# Conditional server authentication for the pinned Axiom client
+# First-connect server authentication
 
-**Open theorem.** [`axiom_tls_server_authentication`](TlsAuthentication/Conditional.lean#L157-L181)
-and [`axiom_tls_authentication_risk`](TlsAuthentication/Conditional.lean#L127-L149)
-each have an admitted proof. Seven intermediate proofs are also open. All nine
-`sorry` terms live in [Conditional.lean](TlsAuthentication/Conditional.lean).
-The package root exports [the definitions](TlsAuthentication/Foundations.lean)
-and excludes this module. No deployed implementation or numerical security level
-has been established.
+The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has six admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
 
-The client is always [`Spec.TlsConn.spec`](../../spec/Spec.lean#L23) at upstream revision
-`a539d74`. The [deployment constructor](TlsAuthentication/Foundations/Randomness.lean#L14-L38)
-has no field for replacement client code or for an attacker interpreter. The attacker type is
-the entire subtype of [eligible adaptive programs](TlsAuthentication/Targets/Adversary.lean).
-The network sees public configuration and replies, may interleave service queries, and
-may request disclosure by directory index. The program is fixed before the joint draw.
+## What completion means
 
-## Two statements
+Fix the deployment `d`, service plan `plan`, enrollment sampler `en` and verified implementation `v`. This fixes the client, the server, the population, the network class and the implementation domain before the security claim. The [completion goal](TlsAuthentication/Contract.lean#L165-L186) requires **both** of the following.
 
-1. The **risk theorem** constructs a single recorder and requires
-   [`Security`](TlsAuthentication/Foundations.lean#L117). For every eligible program,
-   the probability of fresh first-connect success without
-   [agreement](TlsAuthentication/Targets/Peer.lean#L108) is at most the reference
-   budget. The implementation pays the additional worst uncovered mass. The same
-   bounds must hold for the older [failure event](TlsAuthentication/Experiment.lean#L165).
-   This statement needs no successful-delivery premise. Its numerical bound can be vacuous.
-2. The **nonvacuous theorem** requires one eligible relay satisfying
-   [`Interoperates`](TlsAuthentication/Foundations.lean#L81). It must relay causally,
-   use one server and never corrupt. Its probability of a raw, fully delivered first
-   return of 1 must exceed the proposed total error. No matching peer or coverage
-   of those returns is assumed. The conclusion is the original
-   [`FullSpec`](TlsAuthentication/Targets.lean#L139), including its
-   [20 obligations](TlsAuthentication/Targets.lean#L109-L130), a positive mass of
-   covered honest successes with agreement, and both bounds for **every** program.
+1. [`Realizable d plan en v`](TlsAuthentication/Contract.lean#L65-L70) requires resources, primitive bounds and an actual eligible relay satisfying every field of [`Instance`](TlsAuthentication/Contract.lean#L51-L63) for those same inputs. No proof of this existential is admitted.
+2. For every qualifying choice, a recorder must satisfy [`Assurance`](TlsAuthentication/Foundations.lean). This includes [all twenty obligations](TlsAuthentication/Targets.lean#L109-L130), both reference and implementation risk bounds, a quantitative success lower bound and one supported tape on which both clients produce the same accepting observation and the recorded reference flight agrees with a unique prior server session.
 
-Both refer to the first successful certificate-based TLS 1.3 connect of one client.
-The partner must be unique in this run and must already have received the offer, signed
-the server-context input and sent the matching Finished. Check the service name, key,
-offer, suite, transcript, shared secret and both application traffic secrets of the
-reference replay. The client need not have delivered its final flight. The experiment
-does not establish injectivity across multiple clients, mutual authentication, PSKs,
-0-RTT, traffic secrecy or forward secrecy.
+The [risk event](TlsAuthentication/Targets/Peer.lean) is fresh first acceptance without agreement with exactly one matching session. The bound applies separately to each eligible adaptive program. It is a probability over all draws, including failures. It gives no bound on the fraction of accepted sessions that are bad, and makes no claim about secrecy, mutual authentication or injectivity across different clients.
 
-## What an instantiation must supply
+The implementation carries Axiom’s original [fixed-run contract](../../spec-framework/Implementation.lean#L62-L74). Its private memory is never equated to a Lean state. Both clients have the same observations on covered runs. The private witness comes from the reference. The price includes the worst probability of reference divergence or a run outside the implementation domain. To make a claim for an actual binary, use its implementation, equivalence proof and real declared domain for `v`.
 
-| Binder | Exact premise |
-| --- | --- |
-| `v` | [Axiom's verified implementation](../../spec-framework/Implementation.lean#L62-L74), including the implementation, domain and proof of equal results and events on covered terminating specification runs. No assumption of universal termination or equality of private states. |
-| `hClock`, `hCapacity` | [Clock](TlsAuthentication/Targets/Game.lean) is constant in whole seconds during a trial. [HostUse](TlsAuthentication/Targets/Environment.lean#L74) bounds the reference host grid, including setup and looping calls. |
-| `hRegistry`, `hCoins` | [Enrollment and independence](TlsAuthentication/Foundations/Randomness.lean#L43-L82). A fixed sampler generates the public input, static CA ledger and credential map. Keys have public handles and private encodings. The seed, per-slot 96-byte server tapes and signing coins are jointly uniform. The client host grid is uniform and independent of enrollment and server state. |
-| `hTrust` | [TrustPolicy](TlsAuthentication/Foundations/PKI.lean#L101) fixes self-signed roots, registered intermediates and a pre-issued corpus. Live credentials that Axiom's actual name matcher can use for the target must have prior independent approval. This includes any partial-wildcard matches. Revocation of relevant live credentials violates this profile. No online CA issuance oracle is modeled. |
-| `hServer` | [HonestServer](TlsAuthentication/Foundations/Service.lean#L249) constrains every local service transition. Slots buffer, reject, retry or issue once. A successful sign releases the protected flight and Finished atomically. The public policy has no access to private coins. Failed exchanges and failed signatures consume the slot. Services that reveal a successful signature before abandoning the flight fall outside this hypothesis. |
-| `hCost`, `hErrors` | [EndpointSize](TlsAuthentication/Foundations/Resources.lean#L91) bounds the network, key material and public routing, hello and signing circuits. [Advantages](TlsAuthentication/Foundations.lean#L18) are nonnegative rational numbers. |
-| `hDelivery` | Only the nonvacuous theorem assumes the raw relay success lower bound described above. |
+## Nonvacuity checks
 
-The sampler, server policy, trust store, actual signing function, implementation and
-budgets still need real instantiations. The signing games challenge the **same** key
-distribution and public input used for TLS. Instantiating these parameters with an easy
-test fixture proves at most a result about that fixture.
+The fixed targets are a total risk bound **at most 2⁻³² per experiment** and raw delivered reference success **strictly above 99%** for one [causal, single-session, no-corruption relay](TlsAuthentication/Targets/Environment.lean#L42-L57). These are engineering choices for this profile. They are independent of measured success and do not follow from a TLS standard.
 
-## Eight independent game hypotheses
+Write R for the probability of [raw success](TlsAuthentication/Foundations.lean#L89-L93), G for [covered, delivered agreement](TlsAuthentication/Foundations.lean#L94-L100) and B for the total price. The checked implications have different inputs.
 
-The [oracle player](TlsAuthentication/Foundations/Oracle.lean) is a bounded, nonuniform
-adaptive circuit. It sees only the game input and previous oracle replies. Each game
-defines a primitive win event or a two-sided distinguishing gap. None tests whether
-a TLS client has accepted or whether a partner exists.
+- [`covered_success`](TlsAuthentication/Assembly.lean#L297) uses nonnegative prices, B ≤ 2⁻³² and raw delivery alone. It produces a fresh supported run with a real successful connect and identical observations on the two clients. No recorder, security result or external primitive hardness claim is needed.
+- [`delivery_loss`](TlsAuthentication/Assembly.lean#L70) uses reference risk and coverage. It proves R ≤ G + B. Consequently [`assure`](TlsAuthentication/Assembly.lean#L323) establishes G > 0.99 − 2⁻³², plus an explicit agreeing run.
+- [`Complete.shared`](TlsAuthentication/Contract.lean#L181) extracts a successful shared witness from completion. A theorem quantified only over admissible instances would allow an empty class. The existential conjunct prevents that shortcut.
 
-| Binder | Challenge |
-| --- | --- |
-| [`hGenerator`](TlsAuthentication/Foundations/Randomness.lean#L140) | Distinguish the two actual client DRBGs after setup from independent output bytes, preserving public failure behavior and host part counters. The distinguisher receives the auxiliary inputs for simulating the service. |
-| [`hCA`](TlsAuthentication/Foundations/PKI.lean#L127) | Produce a certificate with a valid signature on new TBS bytes under a registered CA key. The challenge even discloses the service credentials, which must be separate from CA keys. |
-| [`hSignature`](TlsAuthentication/Foundations/Signatures.lean#L61) | Forge a new message under an unrevealed published key with adaptive signing and disclosure. All handles for a key share one history. The verifier covers the six offered CertificateVerify schemes. |
-| [`hHash`](TlsAuthentication/Foundations/Signatures.lean#L91) | Find a collision involving a fresh ClientHello random or its synthetic retry prefix under the pinned SHA-256 or SHA-384 transcript hash. With a fixed hash, a nonuniform circuit could hard-code an unrelated collision. |
-| [`hExchange`](TlsAuthentication/Foundations/Channel.lean#L245) | Bound honest exchange failure or disagreement and distinguish the extracted handshake secret from uniform for X25519 and X25519MLKEM768. This is a single honest-share challenge. |
-| [`hSchedule`](TlsAuthentication/Foundations/Channel.lean#L251) | Distinguish real directional traffic key, IV and Finished-key expansions from a random table indexed by label and transcript digest. |
-| [`hFinished`](TlsAuthentication/Foundations/Channel.lean#L259) | Forge a Finished HMAC on a fresh digest after adaptive tag queries. |
-| [`hRecord`](TlsAuthentication/Foundations/Channel.lean#L267) | Distinguish encryptions of equal-length alternatives with identical headers or produce a fresh tag-valid record under a chosen sequence number. Exact replay at the original number is excluded. |
+## Deployment assumptions
 
-## What remains conjectural
+[Environment](TlsAuthentication/Contract.lean#L21-L34) records the time, host capacity, registration, independent tapes, enrollment, framing, trust, service behavior and resource evidence. These are external facts to establish for the chosen system.
 
-The [proposed arithmetic](TlsAuthentication/Foundations.lean#L31-L75) is part of the target.
-It charges for certificate-edge selection, both hash cutoffs, session and share guesses,
-directions, verification attempts and server-random collisions. A separately
-[metered draw tail](TlsAuthentication/Foundations/Meter.lean) accounts for long setup
-and handshake draws. A short host seed alone does not bound
-[blinding retries](../../spec/signature/ecdsa/EcdsaDraws.lean#L86-L103).
-The [uncovered term](TlsAuthentication/Foundations.lean#L63) is the maximum, over
-programs, of the mass of divergence or out-of-domain runs. No probability is
-conditioned on success or coverage.
+| Boundary | Required evidence and checked consequences |
+|---|---|
+| Enrollment | The nonuniform circuit is chosen before the draw. [RandomizedEnrollment](TlsAuthentication/Foundations/Enrollment.lean) fixes policy metadata and requires a live target and populated roots on every supported tape. Each preselected service or issuer key can occur anywhere in the corresponding snapshot with probability at most 2⁻¹²⁸. Moving a key to a different handle cannot circumvent this. The guarantee averages over enrollment. It does not apply after conditioning on one fixed server key or a fixed production root store. |
+| Trust | [TrustPolicy](TlsAuthentication/Foundations/PKI.lean) requires rooted issuance, key separation, an independent approval ledger, matcher compatibility on the issued population and restrictions on revocation. Actual CA approval and the intended hostname policy need evidence independent of client acceptance. No online issuance is modeled. |
+| Server | [Send and Emit](TlsAuthentication/Foundations/Service.lean) require a single-use slot, matching SNI and credential, and an atomic successful signing, Finished and protected response. A successful signature that is released and then abandoned lies outside this model. [Local behavior](TlsAuthentication/Foundations/ServerLocal.lean) and [both log projections](TlsAuthentication/Foundations/Projection.lean) are proved from the transition rules. |
+| Client framing | [FramingSafe](TlsAuthentication/Foundations/Framing.lean) charges every group, share, signature scheme and hostname byte and requires the first ClientHello to fit a single 16 KiB record. The proof covers the real builder and [first write](TlsAuthentication/Foundations/Framing.lean#L341), accepts profiles with at most two advertised groups and nine schemes, and rejects the 65,536-byte audit example. Retry and full recorder correctness remain separate tasks. |
+| Population and network | [Population](TlsAuthentication/Foundations/Population.lean) proves the host-law projection, exact circuit class, bounded depth and observed feed cap. [Traffic](TlsAuthentication/Foundations/Traffic.lean) charges at least 24 description bits per packet byte across every adaptive branch. [Adequate](TlsAuthentication/Foundations/Resources.lean) requires at least 2²⁴ bits of network program capacity and 64 rounds, plus host, material, routing, signing and local exchange circuit evidence. |
 
-The [proposed ceilings](TlsAuthentication/Foundations/Resources.lean#L105) give each
-primitive reduction at most `n^4` circuit description units and `n^2` queries. These
-ceilings and probability factors have **no proof yet**. In particular, reductions
-must account for simulation of real and hybrid paths, variable-time verification,
-repeated public shares, active network behavior and all extraction costs. If the
-primitive games are insufficient or the factors fail, give a counterexample or
-isolate the additional premise. Do not assume the corresponding TLS risk bound.
+## Primitive hypotheses and cost
 
-## Proof assignments
+The eight [games](TlsAuthentication/Contract.lean#L35-L49) use a common simulator description ceiling `q.work`. Their query counts have separate meanings. Every player pays for the final answer. A zero-query challenge still exposes the specified public input.
 
-Work from [Conditional.lean](TlsAuthentication/Conditional.lean). Keep the public
-statement fixed while attacking each proof. Use `import TlsAuthentication.Foundations`
-for independent proof files. Importing the admitted conclusion into a purported proof
-would propagate `sorryAx`.
+| Game | Oracle calls | Scope |
+|---|---:|---|
+| [Generator](TlsAuthentication/Foundations/Randomness.lean) | `q.draws` | Real setup, state and stopping behavior, with a separate replacement tape of `q.draws` bytes. |
+| [CA integrity](TlsAuthentication/Foundations/PKI.lean) | 0 | A new verified TBS under a registered issuer, with TLS credentials and the preissued corpus available. |
+| [Server signature](TlsAuthentication/Foundations/Signatures.lean) | Network rounds | Adaptive signing and disclosure on published handles. A previously signed message remains old even with a different signature. |
+| [Transcript hash](TlsAuthentication/Foundations/Signatures.lean) | 1 | A fresh 32-byte challenge in an ordinary or synthetic retry prefix. |
+| [Key exchange](TlsAuthentication/Foundations/Channel.lean) | 0 | One honest pair, agreement failure and indistinguishability of the extracted non-PSK handshake secret. |
+| [Key schedule](TlsAuthentication/Foundations/Channel.lean) | 16 | A table indexed by role and transcript digest. |
+| [Finished](TlsAuthentication/Foundations/Channel.lean) | 1 | One honest tag query and a final fresh HMAC test. |
+| [Records](TlsAuthentication/Foundations/Channel.lean) | 16 | Per key and IV, both left/right privacy and fresh authenticated ciphertext integrity. The terminal candidate is limited to the original TLS ciphertext maximum plus its header. [Every successful opening](TlsAuthentication/Foundations/RecordOpening.lean) at a permitted sequence number qualifies as tag-valid. |
 
-| Open theorem | Task |
-| --- | --- |
-| [`model`](TlsAuthentication/Conditional.lean#L29) | Derive the circuit class, host marginal, private history invariant and both projections from the operational model. |
-| [`recording`](TlsAuthentication/Conditional.lean#L39) | Construct the erasable recorder and recover the unique checked execution, actual draws, clock and BIO streams. Start with the existing [driver theorem](TlsAuthentication/MissingFlight.lean#L98). |
-| [`authorization`](TlsAuthentication/Conditional.lean#L46) | Follow the actual path validator back to the ledger, including aliases and randomized verification, or extract a new CA-signed input. |
-| [`signature`](TlsAuthentication/Conditional.lean#L59) | Simulate signing and corruption and extract the accepted fresh input. The [RSA-PSS equation](TlsAuthentication/Obligations.lean#L38) is only one scheme. |
-| [`transcript`](TlsAuthentication/Conditional.lean#L73) | Handle normal and retry encodings and the [upstream omission](../../spec/tls/Messages/KeyExchange.lean#L84-L88). A fresh signature on a mismatched transcript needs its own argument. |
-| [`session`](TlsAuthentication/Conditional.lean#L91) | Reduce old-message failures, altered signatures, replay, ambiguity and Finished mismatch to the channel and transcript games. |
-| [`compose`](TlsAuthentication/Conditional.lean#L110) | Derive the two reference and implementation bounds and a covered agreement witness from the raw relay probability. |
-| [Risk](TlsAuthentication/Conditional.lean#L127) and [full theorem](TlsAuthentication/Conditional.lean#L157) | Instantiate the seven subproofs and apply the relay implication. Check dependencies transitively. |
+The CA and signature games count deterministic verification **or** a successful trace of the actual draw-aware verifier. This strengthens the primitive assumptions. It avoids silently replacing a draw-aware success with a Boolean success. Lean proves [CertificateVerify extraction](TlsAuthentication/Foundations/Signatures.lean) and [the path-edge implication](TlsAuthentication/Foundations/PKI.lean#L177-L218). The latter still needs a proof selecting an unissued edge and recovering its original encoding within budget.
 
-## Check on ffmain
+The simulation budget no longer implies a quadratic number of record queries. The [same limit of 16](TlsAuthentication/Foundations/Service.lean#L174-L184) applies to the honest server's encrypted flight after fragmentation. [Increasing the simulator budget](TlsAuthentication/Foundations/Resources.lean) cannot add seals. Adversarial input and unsuccessful opens are accounted for separately. Each reduction must prove that its actual oracle calls and circuit description fit the specified ceilings. The local exchange circuit premise covers deterministic sampling on both honest and hostile inputs, including ML-KEM rejection sampling. The [draw meter](TlsAuthentication/Foundations/Meter.lean) does not bound all deterministic work.
 
-From `security-proofs/tls-authentication`, run
+Let s be the number of slots, k the initial share-position bound and t the network work divided by 24, rounded down, plus one. Let O and U be the actual worst overrun and uncovered probabilities. The [price](TlsAuthentication/Foundations.lean#L35-L87) expands to
+
+```text
+B = 32768 CA + 2 signature + 2 generator + 4 hash
+  + 12 s (k+1) [exchange + schedule + 2 t (finished + record)]
+  + s² / 2²⁵⁶ + 5 O + U
+```
+
+[Calibration](TlsAuthentication/Calibration.lean) checks four slots, two initial share positions, 2²⁴ network description bits, 64 rounds, 2⁴⁰ endpoint units, 2⁵⁶ simulator units and 2¹⁶ draw units. For hypothetical primitive errors of 2⁻⁶⁴ each and O = U = 2⁻⁵⁰, B is about 2.18 × 10⁻¹¹, below one tenth of the risk limit. This checks arithmetic only. The costs, actual game prices and relay success for a concrete deployment remain unproved.
+
+## Remaining proofs
+
+The [checked deductions](TlsAuthentication/Contract.lean#L141-L186) use the six fields of [Remaining](TlsAuthentication/Contract.lean#L83-L124). The corresponding assignments in [Conditional.lean](TlsAuthentication/Conditional.lean) are the only admissions.
+
+1. **Origins.** Prove global single use, provenance of each logged flight and agreement of key exchange for all issued-wire witnesses.
+2. **Recording.** Reconstruct the canonical action sequence, time and record streams for all successful original client runs, including compromised ones. Prove erasure, capture, uniqueness and record fidelity.
+3. **Authorization.** Use independent approval, or extract a new CA-signed TBS. Handle aliases, encodings, the path length factor and the full simulator cost.
+4. **Signature.** Simulate chosen signing and corruption, couple adaptive query coins to slots and extract the actual fresh message and valid signature.
+5. **Transcript.** Handle the [ordinary ServerHello omission](../../spec/tls/Messages/KeyExchange.lean#L84-L88), retry reconstruction, new signatures and challenged hash collisions. An encoding discrepancy by itself gives no collision.
+6. **Session.** Prove matching and uniqueness on previously signed messages, including replay and changed signatures. Justify honest-share embedding against active input, all oracle calls, aborts, verification attempts and loss factors.
+
+The generic [assembly proof](TlsAuthentication/Assembly.lean#L207) and [deployment composition](TlsAuthentication/Assembly.lean#L245) are complete. They do not validate the proposed reduction constants by themselves.
+
+## Reproduce
+
+Run in this package with its pinned toolchain.
 
 ```sh
 lake build
@@ -124,17 +87,19 @@ lake env leanchecker --fresh --verbose TlsAuthentication
 lake build +TlsAuthentication.Conditional:olean
 ```
 
-The first two commands check the root that excludes the unfinished module.
-[Checks](TlsAuthentication/Checks.lean) audits the new definitions for dependencies
-outside `propext`, `Classical.choice` and `Quot.sound`. The last command currently
-reports nine expected warnings. Inspect the admitted results separately with
+The default [regression checks](TlsAuthentication/Checks.lean) reject imports of the open module and unexpected dependencies in checked theorems. The separate build currently emits six admission warnings. Compare the checked and open layers in Lean.
 
 ```lean
+import TlsAuthentication
 import TlsAuthentication.Conditional
-open TlsAuthentication.Conditional
-#check @axiom_tls_server_authentication
-#print axioms axiom_tls_authentication_risk
+open TlsAuthentication TlsAuthentication.Conditional
+#print axioms compose
+#print axioms full_from_six
+#print axioms complete_of_proofs
+#print axioms Instance.connect
+#print axioms Calibration.feasible_arithmetic
 #print axioms axiom_tls_server_authentication
+#print axioms complete_if_realizable
 ```
 
-Both lists must lose `sorryAx` before these results can be reported as proved.
+The last two depend on `sorryAx`. No external binary or deployment certificate is bundled.

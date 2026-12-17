@@ -92,8 +92,8 @@ variable {Ω S A : Type} (g : Game Ω S A)
 /-- A property of the server's own history, even when no client accepts. The server
 must have a coherent local transcript for each of its claimed completions. This does
 not assert any match to the client. -/
-@[expose] public def ServerHistory : Prop :=
-  g.server.Local ∧ ∀ a ω v, g.law.support ω →
+@[expose] public def ServerOrigins : Prop :=
+  ∀ a ω v, g.law.support ω →
     Composition.execute (spec g.address) (g.sample a ω).input = .done v →
     let h := g.log a ω v
     SingleUse h ∧
@@ -102,6 +102,9 @@ not assert any match to the client. -/
       let s := peer.beforeFinished
       g.server.keyExchange (g.server.ephemeral (g.initial ω) id) b.outboundClear b.inboundClear =
         some (s.offer, s.suite, s.sharedSecret)
+
+/-- Same history contract, separating local steps from global provenance. -/
+@[expose] public def ServerHistory : Prop := g.server.Local ∧ g.ServerOrigins
 
 /-- A stronger success condition than the legacy Partner predicate. In particular
 all witnesses refer to one recorded execution and the same server identifier. -/

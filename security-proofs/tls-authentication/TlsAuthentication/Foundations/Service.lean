@@ -177,6 +177,7 @@ extra log entries can be used to transfer private data. -/
     cv.algorithm = d.algorithm ∧ Codec.encode cv = signature.body.items ∧
     ParsedSignature signature.toHandshake cv ∧ verifySignature d.key d.algorithm signed op.output = true ∧
     finished.body.items = expectedFinished before ∧
+    ((messages b).flatMap fragments).length ≤ Channel.maxSeals ∧
     sealRecords before.serverHandshakeSecret 0 ((messages b).flatMap fragments) = some protectedBytes ∧
     reply = clear hello.toHandshake ++ protectedBytes ∧
     entries = [.sign op, .finish id ⟨d.name, d.key, before, finished.toHandshake⟩]

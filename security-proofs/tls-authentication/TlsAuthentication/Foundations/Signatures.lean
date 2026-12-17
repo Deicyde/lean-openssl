@@ -4,6 +4,10 @@ public import TlsAuthentication.Foundations.Oracle
 public import tls.Messages.Validation
 public import tls.KeySchedule
 import all tls.KeySchedule
+import all tls.Messages.Validation
+import all tls.Messages.Authentication
+import all TlsAuthentication.Signature
+import all TlsAuthentication.Certificate
 
 /-! # Multi-key signatures with disclosure, and fresh-prefix transcript hashing -/
 
@@ -44,6 +48,54 @@ request consumes coins but does not mark the message as signed. -/
   let some sig := server.sign sk alg m.left (coins st.count) | return (next, [false])
   return ({next with signed := (d.key, m.left) :: st.signed}, true :: Circuit.octets sig)
 
+/-- A public name for the exact primitive verifier inside CertificateVerify.
+The supplied message already includes the server context and transcript hash. -/
+public def verifyWithDraws (key : Key) (alg : SignatureScheme) (msg sig : Bytes) :
+    ClientComp Bool :=
+  Spec.TlsClient.verifySignatureWith pathDraws.verifyEcdsa key alg msg sig
+
+/-- Count either standard verification or any successful path of the pinned
+draw-aware checker. The latter quantifies over all action replies, including
+those that a particular DRBG may never produce. This deliberately stronger
+primitive game needs no unproved equivalence between the two ECDSA routines. -/
+@[expose] public def Accepts (key : Key) (alg : SignatureScheme) (msg sig : Bytes) : Prop :=
+  Spec.TlsClient.verifySignature key alg msg sig = true ∨
+    ∃ xs ys, Runs (verifyWithDraws key alg msg sig) xs true ys
+
+public theorem accepts_of_draws {key : Key} {alg : SignatureScheme} {msg sig : Bytes}
+    {xs ys : Trace} (ok : Runs (verifyWithDraws key alg msg sig) xs true ys) :
+    Accepts key alg msg sig :=
+  .inr ⟨xs, ys, ok⟩
+
+open Spec.TlsClient in
+/-- Extract the exact verified bytes from the real handler, without specializing
+the scheme or replacing the draw-aware computation with a deterministic one. -/
+public theorem accepts_of_handler {s after : Session} {key : Key} {msg : Handshake}
+    {xs ys : Trace} (ok : Runs (verifyServerSignature s key msg) xs after ys) :
+    ∃ cv : CertificateVerify, ParsedSignature msg cv ∧
+      schemeIsLegalInCertificateVerify cv.algorithm = true ∧
+      (offeredSignatureAlgorithms s.offer).contains cv.algorithm = true ∧
+      Accepts key cv.algorithm (signedContent (Spec.Tls13.transcriptHash s.suite s.transcript))
+        cv.signature.items := by
+  obtain ⟨_, cv, parsed, legal, offered, checked⟩ := ok.signature_checked
+  refine ⟨cv, parsed, legal, offered, ?_⟩
+  unfold checkCertificateVerify certificateVerifyIsValidWith at checked
+  simp only [offered, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at checked
+  exact accepts_of_draws (xs := xs) (ys := ys) checked
+
+open Spec.TlsClient in
+/-- The message extracted from a captured flight is the exact message used by
+the new-message predicate. No binding assumption is needed at this point. -/
+public theorem accepts_of_evidence {cfg : Config} {last : Spec.TlsConn.State} {w : Flight}
+    (evidence : Experiment.Evidence cfg last w) :
+    ∃ cv : CertificateVerify, ParsedSignature w.signature.toHandshake cv ∧
+      schemeIsLegalInCertificateVerify cv.algorithm = true ∧
+      (offeredSignatureAlgorithms w.certified.offer).contains cv.algorithm = true ∧
+      Accepts w.key cv.algorithm (Experiment.signedBytes w) cv.signature.items := by
+  obtain ⟨_, _, checked⟩ := evidence.flight
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, ok⟩ := checked
+  exact accepts_of_handler ok
+
 /-- The output must verify under a published, uncompromised key. A message
 previously signed under that key is old even if the scheme or signature changes. -/
 @[expose] public def Win {S : Type} (server : Server S) (s : S) (p : PublicInput)
@@ -51,7 +103,7 @@ previously signed under that key is old even if the scheme or signature changes.
   let (st, m) := Oracle.run player (Circuit.initialBits p) (query server s p coins slots) {}
   ∃ d alg, p.directory[m.index]? = some d ∧ scheme m.tag = some alg ∧
     d.key ∉ st.revealed ∧ (d.key, m.left) ∉ st.signed ∧
-    Spec.TlsClient.verifySignature d.key alg m.left m.right = true
+    Accepts d.key alg m.left m.right
 
 end Signatures
 

@@ -1,7 +1,7 @@
 # TLS 1.3 server authentication at first connect
 
 **Current proof entry point.** See the [conditional theorem and hypotheses](CONDITIONAL.md)
-for the nine admitted proof assignments. This document describes the underlying target
+for the six open proofs and the separate deployment-existence requirement. This document describes the underlying target
 and more general experiment. The conditional theorem fixes the circuit interpreter and
 uses a server with atomic release of each successful signature and its Finished flight.
 
@@ -51,15 +51,15 @@ variable {Ω S A : Type} (g : Game Ω S A)
 
 | Deliverable | Required result |
 | --- | --- |
-| [Generic composition](TlsAuthentication/Targets.lean#L133) | Prove `g.Assemble v r relay e` for arbitrary parameters. This implication may use the listed obligations. |
+| [Generic composition](TlsAuthentication/Targets.lean#L133) | Proved by [`Conditional.assemble`](TlsAuthentication/Assembly.lean#L207) for arbitrary parameters. |
 | [Deployment result](TlsAuthentication/Targets.lean#L139) | Prove `g.FullSpec v r relay e` for the fixed parameters, including **every** field of [`Obligations`](TlsAuthentication/Targets.lean#L109) and all three conclusions. |
 | [Optional exact-zero result](TlsAuthentication/Targets.lean#L151) | Prove `g.ClosedProfile v r relay e` for a justified restricted deployment. This adds `e.pki = 0` and the original `g.UnauthorizedZero`. |
 
 A proof of `Assemble` alone is a conditional composition theorem. A proof that some easy
 game exists does not settle the deployment claim. If a real implementation is unavailable,
 keep `v` and a proof of its coverage obligations explicit and label the result conditional.
-No implementation, concrete credentials, sampler, security level or numerical budget is
-supplied by these statements.
+The revised contract sets numerical targets. Supplying the implementation, sampler,
+credential distribution, resource proofs and actual game bounds remains open.
 
 ## Experiment and trust assumptions
 
@@ -174,20 +174,21 @@ It does not silently identify the respective terms.
 
 ## Assignable proof tasks
 
-Use separate files under `TlsAuthentication/Proofs/`. Import `TlsAuthentication.Targets`
-directly. The table names all obligations and suggests independent assignments.
+The table maps the underlying obligations to work items. For the current profile,
+import `TlsAuthentication.Contract` and implement the [six remaining fields](TlsAuthentication/Contract.lean#L83-L124).
+Build independent files against the checked modules. Avoid importing the admitted proofs.
 
 | File | Deliverable and proof boundary |
 | --- | --- |
-| `Assemble.lean` | Prove `Refines` on the reference run. Use [`acceptance_iff`](TlsAuthentication/Experiment.lean#L115), the history projection and recorded flight. Split reference failures into the four events. Use [`probability_le`](TlsAuthentication/Composition.lean#L172) and [`risk_le`](TlsAuthentication/Experiment.lean#L187) separately. Charge coverage once per inequality. Finish `Assemble`. |
-| `Profile.lean` | Freeze inputs and parameters, implement the circuit interpreter or take the subtype of eligible circuits, and prove `Budget.Valid`, `Published`, `AdversaryClass`, `Bounded`, `Clock`, `HostLaw` and `HostUse`. Document any extra primitive assumptions by theorem name and scope. |
-| `Server.lean` | Implement the honest state machine. Prove `ServerHistory`, `HistoryProjection` and credential and coin provenance. Include abandoned signing attempts. Enforce one completion per session identifier. |
+| [Assembly.lean](TlsAuthentication/Assembly.lean) | Complete. Both failure bounds, transfer, coverage and relay deductions are proved. |
+| `Profile.lean` | Supply the external law, authority, sampler and service, including randomized enrollment, framing, local circuit bounds, the clock and host-use proof. [Population](TlsAuthentication/Foundations/Population.lean) proves the host-law projection, adversary class and depth. |
+| `Server.lean` | Prove `ServerOrigins`. [Local behavior](TlsAuthentication/Foundations/ServerLocal.lean) and [history projections](TlsAuthentication/Foundations/Projection.lean) are checked. The current service excludes abandoned successful signatures. |
 | `Recorder.lean` | Construct `r`. Prove `Erases`, `CaptureAll`, `UniqueCapture` and `ValidationTime`. Reuse [the driver proof](TlsAuthentication/MissingFlight.lean#L98) and [the handshake proof](TlsAuthentication/Handshake.lean#L126). Their existing existential witnesses alone are insufficient. |
 | `Records.lean` | Prove `RecordFaithful` from the actual BIO and record driver, then establish `TranscriptBound` for both hello paths and both CertificateRequest cases. |
 | `Trust.lean` | Prove `AuthorizationBound` for the fixed trust model. Account for CA misissuance, verifier deviations, identity normalization, time and revocation. Optionally pursue the exact-zero target below. |
 | `Signatures.lean` | Prove `SignatureBound` for every reachable scheme. [`rsa_new_message`](TlsAuthentication/Obligations.lean#L38) gives a verification equation. Connecting it to [the RSA-PSS result](../rsa-pss/RsaPss/Proofs/Security.lean) requires key generation, oracle, hash-model, cost and multi-key arguments. Handle ECDSA and Ed25519 or prove them unreachable. |
 | `Sessions.lean` | Prove `SessionBound`. Account for transcript collisions, re-signing, key-exchange agreement, cross-session replay, Finished and record authentication, and peer uniqueness. [`Aligned.agree`](TlsAuthentication/Alignment.lean) is useful after establishing alignment. Ordinary new-message unforgeability does not settle this case. |
-| `Deployment.lean` | Exhibit the relay and prove `Nonvacuous`. Prove `CoverageBound` for the actual implementation and show the budgets are useful for the chosen parameters. Combine all fields with `Assemble` to obtain `FullSpec`. |
+| `Deployment.lean` | Prove `Realizable d plan en v` for fixed inputs. Supply a relay with raw success above 99% and establish all game and pricing conditions. [`complete_of_proofs`](TlsAuthentication/Contract.lean#L174) then combines that witness with the completed reductions. |
 
 ## Exact zero for the original Unauthorized event
 
@@ -228,7 +229,7 @@ lake env leanchecker --verbose TlsAuthentication.Targets
 lake env leanchecker --fresh --verbose TlsAuthentication
 ```
 
-Build each new module explicitly, for example `lake build +TlsAuthentication.Proofs.Assemble:olean`.
+Build each new module explicitly, for example `lake build +TlsAuthentication.Assembly:olean`.
 Import finished proof modules from the package root so the default build and fresh replay
 include them. Inspect `#print axioms` on each **theorem** and extend [Checks](TlsAuthentication/Checks.lean).
 Remove the designated proof holes as each task closes. Introduce no axioms or opaque
