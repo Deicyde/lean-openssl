@@ -9,3 +9,4 @@ public import TlsAuthentication.Assembly
 public import TlsAuthentication.Contract
 public import TlsAuthentication.Calibration
 public import TlsAuthentication.Witness.Construction
+public import TlsAuthentication.Witness.Example

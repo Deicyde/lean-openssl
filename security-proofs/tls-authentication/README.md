@@ -17,8 +17,9 @@ The experiment covers one client connection and an atomic, single-use server mod
 [The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519
 signing and a bounded relay. Lean rules out direct independent Ed25519 root
 and service enrollment under the support-wide separation requirement.
-The [remaining conditions](TlsAuthentication/Witness/Construction.lean)
-for a complete witness are explicit and still open.
+The [eight-game construction](EIGHT-GAMES.md) adds a signing CA with
+concrete certificates and a direct-flight responder. A complete witness
+still needs key counting, client execution, cost and coverage proofs.
 
 ## Conditional theorem
 

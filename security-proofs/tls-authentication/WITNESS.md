@@ -2,6 +2,8 @@
 
 **The complete existence claim remains open.** The [original goal](TlsAuthentication/Contract.lean#L51-L70) needs one actual deployment, sampler, service plan and verified implementation that satisfy all the conditions together. This package proves a partial construction, excludes one enrollment scheme and derives necessary security bounds for every possible witness. It leaves the original contract and Axiom's spec unchanged.
 
+See [the eight-game construction](EIGHT-GAMES.md) for the concrete certificates, the direct-flight responder, the remaining execution conditions and two conditional separation results. The sections below describe the more general construction.
+
 ## One enrollment scheme is impossible
 
 In the [proposed site](TlsAuthentication/Witness/Site.lean), the first 32 enrollment bytes supply the issuer's randomness. The last 32 supply the service's Ed25519 seed. The 64 bytes are uniform.
@@ -10,7 +12,7 @@ Suppose the root always uses the Ed25519 public key derived directly from the fi
 
 [`direct_not_realizable`](TlsAuthentication/Witness/Separation.lean) proves this contradiction for any responder and verified implementation in that family. It concerns the enrollment rule. It says nothing about whether an attacker can break TLS.
 
-[Selection](TlsAuthentication/Witness/Selection.lean) gives an alternative. Given two issuer candidates with distinct public keys on each issuer seed, use the first unless it coincides with the service key. Then use the second. Lean proves key separation. It also proves the enrollment mass bound given correct binding to the decoded keys and at most 2¹²⁷ issuer seeds per public key per candidate. Valid candidate issuers and those preimage bounds still need to be supplied.
+[Selection](TlsAuthentication/Witness/Selection.lean) gives an alternative. Given two issuer candidates with distinct public keys on each issuer seed, use the first unless it coincides with the service key. Then use the second. Lean proves key separation. It also proves the enrollment mass bound given correct binding to the decoded keys and at most 2¹²⁷ issuer seeds per public key per candidate. The [concrete example](TlsAuthentication/Witness/Example.lean) discharges the template checks. A [sharper count](TlsAuthentication/Witness/KeySampling.lean) needs a bound only on the primary key derivation. That bound remains open.
 
 The Boolean comparison is packaged with a proof that it equals the byte comparison for every input. This keeps kernel replay from expanding the full Ed25519 computation while comparing expressions. The definition has a checked body, and `conflicts_iff` exposes its exact meaning.
 
@@ -28,13 +30,13 @@ The [profile](TlsAuthentication/Witness/Site.lean) fixes a single direct flight 
 | [Concrete relay](TlsAuthentication/Witness/Relay.lean) and [interoperation](TlsAuthentication/Witness/Interoperation.lean) | A five-round circuit fits the work budget under explicit width bounds. With honest local responses and the stated public opening shapes, delivery follows on completed runs. Raw success has exactly the unconditional probability of a four-call successful reference log. |
 | [Costs and losses](TlsAuthentication/Witness/Bounds.lean) | The fixed dimensions and risk arithmetic fit. The maximum-over-programs bound follows from separate per-program bounds on overrun and uncovered executions. |
 
-## What would close the existential
+## Sufficient conditions in the general construction
 
-[`Site.Checks`](TlsAuthentication/Witness/Construction.lean) lists the remaining inputs for this particular sufficient route. [`instance_of_checks`](TlsAuthentication/Witness/Construction.lean) assembles the original `Instance`. [`realizable_of_checks`](TlsAuthentication/Witness/Construction.lean) supplies the resources, advantages and relay. [`shared_run_of_checks`](TlsAuthentication/Witness/Construction.lean) derives a successful covered run of both endpoints from the same inputs.
+[`Site.Checks`](TlsAuthentication/Witness/Construction.lean) gives the inputs for the general route. The [example](EIGHT-GAMES.md) proves several of them and narrows the tasks that remain. [`instance_of_checks`](TlsAuthentication/Witness/Construction.lean) assembles the original `Instance`. [`realizable_of_checks`](TlsAuthentication/Witness/Construction.lean) supplies the resources, advantages and relay. [`shared_run_of_checks`](TlsAuthentication/Witness/Construction.lean) derives a successful covered run of both endpoints from the same inputs.
 
 1. Supply real issuer and responder functions. Prove the decoded inventory, key separation and dispersion, and each selected response's parser, key exchange, TLS messages, protected records and log.
 2. Prove the host request cap on every supported adaptive run. Bound the exposed material and exhibit the routing, signing and key exchange circuits.
-3. Prove the [eight games](TlsAuthentication/Contract.lean#L35-L49) at the chosen resource limits. The example route targets 2⁻⁶⁴ per game at 2⁵⁶ description bits. These values are sufficient choices. Other witnesses can allocate risk differently.
+3. Take the [eight games](TlsAuthentication/Contract.lean#L35-L49) as explicit assumptions at the chosen resource limits. The example route targets 2⁻⁶⁴ per game at 2⁵⁶ description bits. These values are sufficient choices. Other witnesses can allocate risk differently.
 4. Supply the actual verified implementation and its domain. Bound both exceptional probabilities by 2⁻⁵⁰ per eligible program for this route. Equivalence on covered runs alone gives no such mass estimate.
 5. Establish the fixed widths and public openings for the actual client. Prove the ordinary four-call success probability is strictly above 99% on the original law, counting loops and failed connections against success.
 
