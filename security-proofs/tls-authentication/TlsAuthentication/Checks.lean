@@ -3,6 +3,7 @@ module
 public meta import Lean.Elab.Command
 public meta import Lean.Util.CollectAxioms
 import TlsAuthentication
+import TlsAuthentication.CompositionChecks
 import all tls.Wire.Presentation
 import all tls.Messages.Session
 import all tls.KeySchedule
@@ -32,11 +33,36 @@ example (xs ys : Trace) (m : Incoming) (wrong : m.msg_type ≠ HandshakeType.fin
   intro h
   exact wrong (List.mem_singleton.mp (Runs.receive_iff.mp h).1)
 
+-- A session with the encrypted transcript erased cannot satisfy the strengthened claim.
+example (s : Session) (t xs : Trace) : ¬ PostHello {s with serverMessages := []} t xs := by
+  intro h
+  cases h.first_message
+
+-- The environment gets no further call after a successful connect. Later server sends
+-- cannot be backdated into the accepted history by a continuation.
+example (before later : List Experiment.ServerSend) :
+    Composition.Branch
+      ((Experiment.Schedule.issue before .connect (fun _ =>
+        .issue later .connect (fun _ => .stop))).plan [])
+      [(Call.connect, Result.ret 1)] (some before) := by
+  apply Composition.Branch.ask
+  exact Composition.Branch.stop
+
 -- Keep the public results free of proof holes and additional trust assumptions.
 run_cmd do
   for name in [``authentication_checks_required, ``Flight.Checked.rsa, ``Flight.Checked.installed,
       ``certificate_binding, ``Runs.signature_checked, ``Runs.rsa_signature_checked,
-      ``finished_iff, ``Runs.bind_iff, ``Flight.transcripts, ``handshake_driver_suffix] do
+      ``finished_iff, ``Runs.bind_iff, ``Flight.transcripts, ``handshake_driver_suffix,
+      ``authentication_with_transcript, ``PostHello.first_message, ``Runs.initial_session,
+      ``extensions_recorded, ``request_recorded, ``connect_success,
+      ``Composition.run_iff, ``Composition.execute_iff, ``Composition.compose,
+      ``Composition.probability_eq, ``Composition.probability_le,
+      ``Composition.Law.probability_bounds, ``Composition.Law.exists_support,
+      ``Experiment.first_success, ``Experiment.acceptance_iff, ``Experiment.spec_acceptance,
+      ``Experiment.accepted_reference, ``Experiment.failure_iff_no_partner,
+      ``Experiment.empty_history, ``Experiment.risk_eq, ``Experiment.risk_le,
+      ``Experiment.Aligned.agree, ``Experiment.partner_of_aligned,
+      ``Experiment.rsa_new_message, ``Experiment.failure_cases, ``Experiment.risk_bound] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

@@ -3,6 +3,7 @@ module
 public import TlsAuthentication.Certificate
 public import TlsAuthentication.Signature
 public import TlsAuthentication.Finished
+public import TlsAuthentication.Transcript
 public import tls.Client
 import all tls.Client
 import all tls.ClientComp
@@ -47,9 +48,9 @@ public theorem transcripts (w : Flight) :
   [.action (.setReadKeys w.completed.serverApplicationSecret) (),
    .action (.setWriteKeys w.completed.clientApplicationSecret) ()]
 
-/-- A contiguous suffix of the successful path, including the actions consumed by the two
-effectful checks. The trace arguments connect the exact certificate, signature, and Finished. -/
-@[expose] public def Checked (w : Flight) (cfg : Config) (t : Trace) : Prop :=
+/-- Checks on the server flight. The predicate marks the exact trace remaining at the
+Certificate, before the clock action and the two effectful checks. -/
+@[expose] public def CheckedAt (w : Flight) (cfg : Config) (atCert : Trace → Prop) : Prop :=
   w.certificate.msg_type = HandshakeType.certificate ∧
   w.signature.msg_type = HandshakeType.certificate_verify ∧
   w.finished.msg_type = HandshakeType.finished ∧
@@ -57,13 +58,22 @@ effectful checks. The trace arguments connect the exact certificate, signature, 
   w.finished.body.items = expectedFinished w.signedSession ∧
   ∃ certStart sigStart clientCertificate clientFin,
     clientFinished w.completed clientCertificate = some clientFin ∧
-    (.incoming w.certificate :: .action .now w.now :: certStart : Trace) <:+ t ∧
+    atCert (.incoming w.certificate :: .action .now w.now :: certStart) ∧
     CertificateAccepted cfg w.now w.before w.certificate w.key certStart
       (.incoming w.signature :: sigStart) ∧
     Runs (verifyServerSignature w.certified w.key w.signature) sigStart w.signedSession
       (.incoming w.finished :: .action .sendChangeCipherSpec () ::
         .action (.setWriteKeys w.completed.clientHandshakeSecret) () ::
         .action (.send (clientCertificate ++ [clientFin])) () :: w.install)
+
+/-- A contiguous suffix of the successful path, starting at the Certificate. -/
+@[expose] public def Checked (w : Flight) (cfg : Config) (t : Trace) : Prop :=
+  w.CheckedAt cfg (fun xs => xs <:+ t)
+
+public theorem CheckedAt.checked {w : Flight} {cfg : Config} {t : Trace}
+    (h : w.CheckedAt cfg (PostHello w.before t)) : w.Checked cfg t := by
+  obtain ⟨a, b, c, d, e, x, y, z, v, f, post, rest⟩ := h
+  exact ⟨a, b, c, d, e, x, y, z, v, f, post.suffix, rest⟩
 
 /-- For an RSA leaf, recover the concrete PSS call on the transcript through Certificate. -/
 public theorem Checked.rsa {w : Flight} {cfg : Config} {t : Trace} {n e : List UInt8}
@@ -111,47 +121,63 @@ private theorem orInternal_ok {α : Type} {x : Option α} {a : α} {xs ys : Trac
     obtain ⟨rfl, rfl⟩ := Runs.pure_iff.mp h
     exact ⟨rfl, rfl⟩
 
-/-- The executable handshake can succeed only after validating the server certificate, using
-its leaf key on the next transcript, checking Finished and installing the resulting keys. -/
-public theorem authentication_checks_required {cfg : Config} {t : Trace}
-    (h : Runs (handshake cfg) t () []) : ∃ w : Flight, w.Checked cfg t := by
+/-- Every successful handshake uses the encoded EncryptedExtensions and optional
+CertificateRequest after the accepted ServerHello in its authentication checks. -/
+public theorem authentication_with_transcript {cfg : Config} {t : Trace}
+    (h : Runs (handshake cfg) t () []) :
+    ∃ w : Flight, w.CheckedAt cfg (PostHello w.before t) := by
   unfold handshake at h
-  -- Follow the hello exchange up to the common continuation in both retry branches.
+  -- Retain the final ServerHello and the exact suffix at which it arrived.
   obtain ⟨⟨hello, clientHello⟩, _, hs, h⟩ := skip h (List.suffix_refl t)
   obtain ⟨_, _, hs, h⟩ := skip h hs
-  obtain ⟨reply, _, hs, h⟩ := skip h hs
-  obtain ⟨retry, _, hs, h⟩ := skip h hs
+  obtain ⟨reply, _, hrecv, checkRetry⟩ := Runs.bind_iff.mp h
+  obtain ⟨hr₁, rfl⟩ := Runs.receive_iff.mp hrecv
+  obtain ⟨retry, _, hretry, branch⟩ := Runs.bind_iff.mp checkRetry
+  obtain ⟨_, rfl⟩ := Runs.lift_iff.mp hretry
   cases retry
   case' some =>
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    obtain ⟨⟨_, _⟩, _, hs, h⟩ := skip h hs
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    obtain ⟨_, _, hs, h⟩ := skip h hs
+    obtain ⟨_, _, sent, build⟩ := skip branch ((List.suffix_cons _ _).trans hs)
+    obtain ⟨⟨_, _⟩, _, built, send⟩ := skip build sent
+    obtain ⟨_, _, shStart, recv⟩ := skip send built
+    obtain ⟨_, _, hrecv₂, pair⟩ := Runs.bind_iff.mp recv
+    obtain ⟨hr, rfl⟩ := Runs.receive_iff.mp hrecv₂
+  case' none =>
+    have shStart := hs
+    have hr := hr₁
+    have pair := branch
   all_goals
-    obtain ⟨_, _, hp, h⟩ := Runs.bind_iff.mp h
+    obtain ⟨_, _, hp, readHello⟩ := Runs.bind_iff.mp pair
     obtain ⟨rfl, rfl⟩ := Runs.pure_iff.mp hp
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    obtain ⟨_, _, hs, h⟩ := skip h hs
-    -- The next input can be CertificateRequest or Certificate. Preserve the trace suffix
-    -- starting at the actual Certificate in either case.
-    obtain ⟨msg, _, hr, chooseCert⟩ := Runs.bind_iff.mp h
-    obtain ⟨ht, rfl⟩ := Runs.receive_iff.mp hr
+    obtain ⟨initial, _, hi, putKeys⟩ := Runs.bind_iff.mp readHello
+    obtain ⟨_, _, rfl⟩ := hi.initial_session
+    obtain ⟨_, _, hread, getEE⟩ := Runs.bind_iff.mp putKeys
+    obtain rfl := Runs.perform_iff.mp hread
+    obtain ⟨ee, _, heeRun, readEE⟩ := Runs.bind_iff.mp getEE
+    obtain ⟨hee, rfl⟩ := Runs.receive_iff.mp heeRun
+    obtain ⟨_, _, hextRun, getMsg⟩ := Runs.bind_iff.mp readEE
+    obtain ⟨hext, rfl⟩ := Runs.lift_iff.mp hextRun
+    obtain rfl := extensions_recorded hext
+    -- The next input can be CertificateRequest or Certificate. Preserve every message
+    -- between the ServerHello and the actual Certificate used in the checks.
+    obtain ⟨msg, _, hmsg, chooseCert⟩ := Runs.bind_iff.mp getMsg
+    obtain ⟨ht, rfl⟩ := Runs.receive_iff.mp hmsg
     dsimp only at chooseCert
     split at chooseCert
-    case' isTrue =>
-      have hs' := (List.suffix_cons _ _).trans hs
-      obtain ⟨_, _, hs', readCert⟩ := skip chooseCert hs'
+    case' isTrue hreq =>
+      obtain ⟨_, _, hctxRun, readCert⟩ := Runs.bind_iff.mp chooseCert
+      obtain ⟨hctx, rfl⟩ := Runs.lift_iff.mp hctxRun
+      obtain ⟨ctx, rfl⟩ := request_recorded hctx
       obtain ⟨cert, _, hr', toCheck⟩ := Runs.bind_iff.mp readCert
       obtain ⟨ht', rfl⟩ := Runs.receive_iff.mp hr'
       have tag : cert.msg_type = HandshakeType.certificate := List.mem_singleton.mp ht'
-      have start := hs'
+      have start := post_requested ctx shStart hi (List.mem_singleton.mp hr)
+        (List.mem_singleton.mp hee) (beq_iff_eq.mp hreq) hext hctx
     case' isFalse hne =>
       have tag : msg.msg_type = HandshakeType.certificate := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
         exact ht.resolve_left (fun e => hne (beq_iff_eq.mpr e))
-      have start := hs
+      have start := post_direct shStart hi (List.mem_singleton.mp hr)
+        (List.mem_singleton.mp hee) hext
       have toCheck := chooseCert
   all_goals
     -- Retain the same clock, leaf key and updated sessions across all three checks.
@@ -196,5 +222,12 @@ public theorem authentication_checks_required {cfg : Config} {t : Trace}
     exact ⟨⟨_, _, cv, fin, key, now⟩, tag, List.mem_singleton.mp cvTag,
       List.mem_singleton.mp finTag, boundary, mac, certStart, sigStart, _, _, encoded,
       start, path, hv⟩
+
+/-- The executable handshake can succeed only after validating the server certificate, using
+its leaf key on the next transcript, checking Finished and installing the resulting keys. -/
+public theorem authentication_checks_required {cfg : Config} {t : Trace}
+    (h : Runs (handshake cfg) t () []) : ∃ w : Flight, w.Checked cfg t := by
+  obtain ⟨w, checked⟩ := authentication_with_transcript h
+  exact ⟨w, checked.checked⟩
 
 end TlsAuthentication
