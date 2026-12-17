@@ -18,8 +18,13 @@ The experiment covers one client connection and an atomic, single-use server mod
 signing and a bounded relay. Lean rules out direct independent Ed25519 root
 and service enrollment under the support-wide separation requirement.
 The [eight-game construction](EIGHT-GAMES.md) adds a signing CA with
-concrete certificates and a direct-flight responder. A complete witness
-still needs key counting, client execution, cost and coverage proofs.
+concrete certificates and a direct-flight responder. The [client acceptance
+proof](CLIENT-ACCEPTANCE.md) covers every nonempty reply to a successfully
+built first offer at the protocol and record layers. Two concrete input
+families also reach a successful second connect through the original BIO
+driver. That last result uses one isolated native computation. A complete
+witness still needs key counting, uniform client execution, cost and
+coverage proofs.
 
 ## Conditional theorem
 

@@ -1,6 +1,8 @@
 # What the eight computational assumptions buy
 
-**The deployment witness remains open.** The eight security bounds are explicit hypotheses. The strongest site-specific result is [`Example.realizable`](TlsAuthentication/Witness/Example.lean#L189-L197). It uses a concrete signing CA, a direct-flight responder with a parameterized public front end, the original client and a five-round relay. In addition to the games it still needs a key-counting bound, a separated backup derivation and proofs about execution. No proof here establishes that one real implementation and front end satisfy all of those premises.
+**The deployment witness remains open.** The eight security bounds are explicit hypotheses. The strongest site-specific result is [`Example.realizable`](TlsAuthentication/Witness/Example.lean#L189-L197). It uses a concrete signing CA, a direct-flight responder with a public front end, the original client and a five-round relay. In addition to the games it still needs a key-counting bound, a separated backup derivation and proofs about execution. No proof here establishes that one real implementation and front end satisfy all of those premises.
+
+[Client acceptance](CLIENT-ACCEPTANCE.md) now instantiates the front end. For a successfully built initial request, every nonempty reply opens to a successful client handshake trace. The optional concrete execution proof also checks both issuer branches through the memory BIO driver and establishes positive delivery probability. The universal execution and 99% delivery goals remain open.
 
 ## What the theorem quantifies over
 
@@ -21,8 +23,7 @@ With the remaining premises supplied, [`non_game_fields`](TlsAuthentication/Witn
 | Input | Remaining work |
 | --- | --- |
 | [`PreimageBound`](TlsAuthentication/Witness/KeySampling.lean#L20-L26) and backup | Show that every public key has at most 2¹²⁷ input seeds under the actual Ed25519 derivation, or prove the required enrollment bounds another way. Supply a separated backup appropriate to the chosen CA. This counting claim remains unproved even with the signature hypothesis in scope. |
-| [Public front end](TlsAuthentication/Witness/Flight.lean#L173-L201) | Supply a selector and ServerHello formatter, prove parsing, negotiation and enrollment for selected requests, and bound the fixed reply width between 2 and 8192. |
-| [`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) | Prove the first connect yields the 191-byte offer, the ordinary offer selects a successful exchange, and the second connect accepts the resulting reply. This last step still includes actual certificate path and handshake validation. |
+| [`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) | Prove the first connect yields a 191-byte offer uniformly, selection and exchange succeed on every ordinary tape, and the driver realizes the [verified protocol trace](TlsAuthentication/Witness/ClientAcceptance.lean#L19-L47) for all of them. The [pointwise driver proof](TlsAuthentication/Witness/ConcreteAcceptance.lean#L53-L66) covers two families. |
 | [Execution costs](TlsAuthentication/Witness/ConditionalSite.lean#L87-L101) | Prove the 256-byte random cap for each reachable connect. Exhibit bounded circuits for routing, signing and key exchange. |
 | [Domain and losses](TlsAuthentication/Witness/Residual.lean#L73-L85) | Supply the actual implementation certificate and show it covers completed reference runs. Bound both the long-prefix and divergence probabilities by 2⁻⁵⁰ for every eligible network program. These are sufficient targets for this construction. |
 

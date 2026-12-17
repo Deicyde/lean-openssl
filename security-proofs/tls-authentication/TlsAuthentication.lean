@@ -10,3 +10,5 @@ public import TlsAuthentication.Contract
 public import TlsAuthentication.Calibration
 public import TlsAuthentication.Witness.Construction
 public import TlsAuthentication.Witness.Example
+public import TlsAuthentication.Witness.ClientSteps
+public import TlsAuthentication.Witness.ClientAcceptance
