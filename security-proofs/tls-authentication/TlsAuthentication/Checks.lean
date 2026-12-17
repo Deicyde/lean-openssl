@@ -117,7 +117,22 @@ run_cmd do
       ``Conditional.risk_from_six, ``Conditional.full_from_six, ``Conditional.complete_of_proofs,
       ``Conditional.Complete.shared, ``Conditional.Realizable, ``Conditional.Complete,
       ``Calibration.dimensions, ``Calibration.feasible_arithmetic,
-      ``Calibration.rejects_weak_coverage] do
+      ``Calibration.rejects_weak_coverage,
+      ``Witness.bytes_uniform, ``Witness.product, ``Witness.concat_uniform,
+      ``Witness.grid_law, ``Witness.small_fiber, ``Witness.small_fiber_drop,
+      ``Witness.sign_exists, ``Witness.sign_valid, ``Witness.sign_valid_draws,
+      ``Witness.sign_certificate, ``Witness.Relay.eligible, ``Witness.Relay.delivered,
+      ``Witness.Relay.delivered_empty, ``Witness.Relay.delivered_silent,
+      ``Witness.Site.support, ``Witness.Site.populated, ``Witness.Site.independent,
+      ``Witness.Site.clock, ``Witness.Site.hostLaw, ``Witness.Site.framing,
+      ``Witness.Site.registered, ``Witness.Site.randomized, ``Witness.Site.trust,
+      ``Witness.Site.root_separates, ``Witness.Site.direct_not_realizable,
+      ``Witness.Site.select_separates, ``Witness.Site.select_inventory,
+      ``Witness.Site.select_randomized, ``Witness.Site.honest, ``Witness.Site.adequate,
+      ``Witness.Site.environment, ``Witness.Site.small, ``Witness.Site.raw_probability,
+      ``Witness.Site.interoperates_of_honest, ``Witness.Site.instance_of_checks,
+      ``Witness.Site.realizable_of_checks, ``Witness.Site.shared_run_of_checks,
+      ``Witness.necessary_price, ``Witness.hash_bytes_required, ``Witness.channel_required] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

@@ -2,6 +2,8 @@
 
 The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has six admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
 
+The [deployment construction](WITNESS.md) proves that one candidate enrollment rule is inconsistent with the trust policy, gives a conditional alternative and identifies security bounds required of every possible witness.
+
 ## What completion means
 
 Fix the deployment `d`, service plan `plan`, enrollment sampler `en` and verified implementation `v`. This fixes the client, the server, the population, the network class and the implementation domain before the security claim. The [completion goal](TlsAuthentication/Contract.lean#L165-L186) requires **both** of the following.

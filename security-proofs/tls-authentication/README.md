@@ -12,6 +12,14 @@ leaf key, and the corresponding application secrets in both directions. The rema
 terms concern authorization, cryptography and coverage of implementation equivalence.
 The experiment covers one client connection and an atomic, single-use server model.
 
+## Deployment witness
+
+[The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519
+signing and a bounded relay. Lean rules out direct independent Ed25519 root
+and service enrollment under the support-wide separation requirement.
+The [remaining conditions](TlsAuthentication/Witness/Construction.lean)
+for a complete witness are explicit and still open.
+
 ## Conditional theorem
 
 [**The revised contract**](CONDITIONAL.md) separates a calibrated deployment
