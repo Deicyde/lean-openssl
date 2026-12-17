@@ -12,6 +12,14 @@ leaf key, and the corresponding application secrets in both directions. The rema
 terms concern authorization, cryptography and coverage of implementation equivalence.
 The experiment covers one client connection. An honest peer model remains to be built.
 
+## Open proof targets
+
+[**Proof handoff**](PROOF_TARGETS.md) lists the agent assignments and the exact
+[Lean goal](TlsAuthentication/Targets.lean#L139) for first-connect server authentication.
+It specifies the adversary, client recorder, trust directory, server session agreement,
+probability bounds and a separate [exact-zero authorization target](TlsAuthentication/Targets/Client.lean#L137).
+These are open propositions. The results and original events below are unchanged.
+
 ## Reproduce
 
 From the repository root, with the pinned Lean 4.35.0 toolchain, run
