@@ -1,25 +1,39 @@
 module
 
 public import TlsAuthentication.Witness.ClientSteps
-meta import TlsAuthentication.Witness.SampleRun
+public import TlsAuthentication.Witness.DriverExecution
+public import TlsAuthentication.Witness.DriverKeys
+public import TlsAuthentication.Witness.DriverRng
+public import TlsAuthentication.Witness.DriverExchange
 import all Spec
 import all tls.Connection
 
 /-!
-# Concrete TLS client acceptance with a compiler-evaluated certificate
+# Concrete TLS client acceptance by kernel-checked driver execution
 
-This optional module is intentionally separate from TlsAuthentication.
-Only the closed Boolean computation below uses native_decide. All logical
-implications, including replay on the original relay, are kernel proofs
-from Witness.ClientCalls, Witness.ClientPrefix and Witness.SampleRun.
-The test keys are public. No probabilistic security claim follows.
+This optional module checks the two fixed inputs, including the expensive
+Ed25519 and CTR_DRBG calculations. The driver proofs are independent of
+these fixtures. The test keys are public. No security game is assumed.
 -/
 namespace TlsAuthentication.Witness.Site.SampleRun
 open Targets Foundations Composition Handshake Spec.TlsConn
 attribute [local irreducible] law key secret credential Spec.TlsConn.setup Spec.TlsConn.step
 
-/-- Both issuance branches are checked by executing the actual algorithms. -/
-public theorem computed : certificate = true := by native_decide
+/-- The original connection state is reached from setup for both issuer
+choices. There is no assumption about either connect, the server output,
+the protocol trace or any computational security game. -/
+public theorem executed (c : Bool) : Accepted ca Example.front (sample c) := by
+  have hw : law.support (sample c) := supported c List.length_replicate List.length_replicate
+  exact Driver.executes derive (sample c) hw (ordinary c _ _)
+    (rand32 c) (sid32 c) (priv32 c) (serverScalar c)
+    (rng0 c) (rng1 c) (rng2 c) (rng3 c) (setup_draws derive_apart c)
+    (draw_rand c) (draw_sid c) (draw_priv c) (server_bytes c) (exchange_nonzero c)
+
+/-- Recover the very same Boolean certificate from the symbolic execution. -/
+public theorem computed : certificate = true := by
+  simp only [certificate, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨⟨⟨backupKeysDiffer,ordinaryKeysDiffer⟩,check_of_accepted (executed false)⟩,
+    check_of_accepted (executed true)⟩
 
 /-- Supported inputs, the same real client, and a delivered connection.
 No client-step or game hypothesis is required for these families. -/

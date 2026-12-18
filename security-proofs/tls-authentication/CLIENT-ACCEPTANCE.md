@@ -1,8 +1,25 @@
 # Does Axiom’s TLS client accept this server?
 
-**Yes, for two concrete families of inputs through the complete client driver.** The unchanged client returns `1` on the second `connect`, enters `connected`, and installs application traffic secrets whose bytes agree with the server in both directions. The general result covers every nonempty reply to a successfully built first offer at the protocol and record layers. Extending the driver result to all ordinary inputs remains open.
+**Yes, for two families of inputs.** Lean proves that the original client connects to the constructed server, reports the issued certificate and installs the same application traffic secrets as the server in both directions. The proof uses only `propext`, `Classical.choice` and `Quot.sound`. It also proves that delivery has strictly positive probability under the original law. Whether delivery exceeds 99% remains open.
 
-## What Lean proves for arbitrary inputs
+## How the driver follows the protocol trace
+
+[`Driver.executes`](TlsAuthentication/Witness/DriverExecution.lean#L71-L136) applies to any supported joint tape where the server random differs from the reserved HelloRetryRequest value. For the example front end and any backup derivation, it needs three facts about the input.
+
+1. The actual setup returns the configured client with an initial generator state and consumes 48 host random bytes.
+2. From that state the two public draws and one private draw yield 32 bytes each, with the specified successor states and no further host calls.
+3. The server scalar comes from bytes 32 through 63 of the server tape, counting from zero. Its X25519 exchange with the generated client share is nonzero.
+
+The conclusion is the existing [`Handshake.Accepted`](TlsAuthentication/Witness/ClientRun.lean#L105-L113) predicate. Both client calls, the bytes exchanged and the server’s private log are consequences. The theorem takes no successful ClientHello, server response, trace, client acceptance or security game as a premise.
+
+| What Lean derives | How it connects the proof to the original client |
+| --- | --- |
+| First `connect` | [Construct the offer](TlsAuthentication/Witness/DriverOffer.lean#L266-L340) from the three draws. [Execute the send and suspend](TlsAuthentication/Witness/DriverFirst.lean#L83) on an empty input BIO with `WANT_READ`. |
+| Server reply | [Recover the exact handshake actions](TlsAuthentication/Witness/DriverTrace.lean#L97-L121) and [split the emitted bytes](TlsAuthentication/Witness/DriverPackets.lean) into ServerHello and four protected records with sequence numbers 0 through 3. |
+| Receiving and resuming | Prove the original [record reads](TlsAuthentication/Witness/DriverInput.lean), [message splitting](TlsAuthentication/Witness/DriverMessage.lean), [loop bounds and stopping conditions](TlsAuthentication/Witness/DriverLoop.lean) and [continuations](TlsAuthentication/Witness/DriverActions.lean#L79-L132) for the [five records](TlsAuthentication/Witness/DriverSecond.lean#L81-L104). |
+| Second `connect` | [Emit the client flight and install keys](TlsAuthentication/Witness/DriverOutput.lean#L101), [recover the exact events](TlsAuthentication/Witness/DriverEvents.lean#L99) and [derive the actual API result](TlsAuthentication/Witness/DriverCall.lean#L98). |
+
+## The underlying protocol proof
 
 [`Example.accepts_wire`](TlsAuthentication/Witness/ClientAcceptance.lean#L15-L47) quantifies over the backup derivation and every supported joint tape in the one-slot model. It takes two execution premises.
 
@@ -19,11 +36,9 @@ The theorem produces a 616-byte reply with a nonempty server history and a succe
 | Verify Ed25519 CertificateVerify and Finished, then send the client Finished and install application keys | [Transcript and client actions](TlsAuthentication/Witness/ClientFinish.lean#L111-L213) and [complete handshake](TlsAuthentication/Witness/ClientFinish.lean#L233-L292) |
 | Open the actual ciphertext at successive sequence numbers and reassemble the same message bytes | [Record proof](TlsAuthentication/Witness/ClientRecords.lean#L23-L140) using [Axiom’s protection theorem](../../spec/tls/Records/ProtectionTheorems.lean#L55-L60) |
 
-The protocol relation `Runs` describes the messages and action results consumed by the client program. It allows a build trace to be supplied. The driver additionally has to realize that trace by executing the random generator, reading records, managing the BIO buffers and resuming the program. The next result checks that stronger claim on explicit inputs.
-
 ## What the full client actually returns
 
-[`SampleRun.connected`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L33-L48) evaluates the original client and the constructed server. The server receives the exact bytes drained from the client. Its output is the exact input written back. [`client_steps`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L50-L66) also gives the individual step equations for every intermediate state reachable by the first call on these inputs.
+[`SampleRun.connected`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L47-L62) proves the following four calls for both issuer choices. The server receives the bytes drained from the client, and its entire output is written back. [`client_steps`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L64-L80) proves the step equations for every intermediate state reachable by the first call on these inputs.
 
 | Client call | Result |
 | --- | --- |
@@ -36,40 +51,33 @@ The [final checks](TlsAuthentication/Witness/ClientRun.lean#L32-L74) require exa
 
 The [two families](TlsAuthentication/Witness/SampleRun.lean#L22-L61) exercise the ordinary CA and the fallback after the primary CA and service start with identical seed halves. Lean [checks both issuer choices](TlsAuthentication/Witness/SampleRun.lean#L112-L131). Each family fixes 64 enrollment bytes, 64 server bytes, and 48 host bytes. All 32 remaining server bytes and all 16,592 remaining host bytes may vary independently. The [prefix proof](TlsAuthentication/Witness/ClientPrefix.lean#L60-L100) shows why those bytes cannot change the result. The private keys here are public test fixtures and must never be used in production.
 
-[`positive_probability`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L68-L71) proves that the relay’s raw delivery probability is strictly positive under the original unconditioned law. No computational security bound enters this argument. Positive probability alone gives no useful lower bound near 99%.
+[`positive_probability`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L82-L85) proves that the relay’s raw delivery probability is strictly positive under the original unconditioned law. No computational security bound enters this argument. Positive probability alone gives no useful lower bound near 99%.
 
 ## Trust and reproduction
 
-The default package includes the general theorem, record proof, [checker soundness](TlsAuthentication/Witness/ClientRun.lean#L105-L145), [replay](TlsAuthentication/Witness/ClientCalls.lean#L28-L86) and [extension to arbitrary unused bytes](TlsAuthentication/Witness/SampleRun.lean#L80-L96). Its [regression checks](TlsAuthentication/Checks.lean) allow only `propext`, `Classical.choice` and `Quot.sound` for these results.
+[`SampleRun.executed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L22-L30) discharges the driver premises separately for the two fixed inputs. The kernel checks [both Ed25519 inequalities](TlsAuthentication/Witness/DriverKeys.lean#L21-L28), [setup](TlsAuthentication/Witness/DriverRng.lean#L147), the [three handshake draws](TlsAuthentication/Witness/DriverRngDraws.lean) and [both X25519 results](TlsAuthentication/Witness/DriverExchange.lean#L20-L33). The [generator checkpoints](TlsAuthentication/Witness/DriverRngData.lean) are candidate values. Lean checks the [ticket](TlsAuthentication/Witness/DriverRngTicket.lean), [cookies](TlsAuthentication/Witness/DriverRngCookies.lean) and subsequent transitions from the original generator definitions.
 
-One [closed Boolean calculation](TlsAuthentication/Witness/SampleRun.lean#L96-L110) evaluates the two complete runs and two public-key inequalities. The optional [`computed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L21-L22) uses `native_decide`. The concrete driver and positive-probability theorems therefore trust Lean’s native evaluation in addition to the kernel. Replaying those theorems alone does not recheck the compiled calculation. The default package keeps that dependency out of the general proofs.
+The [original Boolean certificate](TlsAuthentication/Witness/SampleRun.lean#L96-L102) is unchanged. [`computed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L32-L36) uses the two inequalities and [converts the proved executions back to successful checks](TlsAuthentication/Witness/DriverCheck.lean#L23-L29). The concrete runs require no trusted compiler evaluation. [Default regressions](TlsAuthentication/Checks.lean) and [concrete regressions](CheckDriver.lean) reject any dependency outside the three standard axioms listed above.
 
-Run from the repository root with the pinned Lean toolchain.
+From the repository root with the pinned Lean toolchain, run the general proof first.
 
 ```sh
 cd security-proofs/tls-authentication
 lake build
-lake env leanchecker --verbose TlsAuthentication
 lake env leanchecker --fresh --verbose TlsAuthentication
+```
+
+The optional concrete target uses kernel reduction for the cryptographic inputs. Allow several minutes and tens of GiB of memory. Limit concurrent build jobs on smaller systems.
+
+```sh
 lake build +TlsAuthentication.Witness.ConcreteAcceptance:olean
-lake env leanchecker --verbose TlsAuthentication.Witness.ConcreteAcceptance
+lake env lean CheckDriver.lean
+lake env leanchecker --fresh --verbose TlsAuthentication.Witness.ConcreteAcceptance
 lake env lean -s 65536 --run CheckAcceptance.lean
 ```
 
 [The independent executable check](CheckAcceptance.lean) calls the original API operations directly, bypassing the Boolean checker. For each CA branch it repeats the run with the last byte withheld. In both truncated cases the second call returns `-1`, reports events through CertificateVerify, and leaves the handshake incomplete. This is a runtime control.
 
-To inspect the trust boundary, run Lean on the following file in the package environment.
-
-```lean
-import TlsAuthentication
-import TlsAuthentication.Witness.ConcreteAcceptance
-open TlsAuthentication.Witness.Site
-#print axioms Example.accepts_wire
-#print axioms SampleRun.accepted_family
-#print axioms SampleRun.connected
-#print axioms SampleRun.positive_probability
-```
-
 ## What remains open
 
-[`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) quantifies over all supported inputs. It requires a successful first offer on all tapes, selection and a successful exchange on every nonreserved tape, and actual driver completion on the reply. [`steps_of_all`](TlsAuthentication/Witness/ClientSteps.lean#L55-L74) gives one sufficient route to that goal. The example families cover only two choices of the bytes used by the cryptography. The general protocol theorem assumes a successful build and a nonempty reply, and leaves the uniform driver argument open. The [remaining deployment requirements](EIGHT-GAMES.md) also include key counting, costs and implementation coverage. No WASM or deployed OpenSSL execution was checked here.
+[`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) quantifies over all supported inputs. [`steps_of_all`](TlsAuthentication/Witness/ClientSteps.lean#L55-L74) would finish that obligation if the premises of [`Driver.executes`](TlsAuthentication/Witness/DriverExecution.lean#L71-L81) were proved for every supported nonreserved tape. The two families vary only unused bytes. The [remaining deployment requirements](EIGHT-GAMES.md) include key counting, execution costs, security bounds and implementation coverage. These results concern the Lean specification. They do not certify a deployed OpenSSL or WASM binary.

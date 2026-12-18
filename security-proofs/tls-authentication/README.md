@@ -18,11 +18,11 @@ The experiment covers one client connection and an atomic, single-use server mod
 signing and a bounded relay. Lean rules out direct independent Ed25519 root
 and service enrollment under the support-wide separation requirement.
 The [eight-game construction](EIGHT-GAMES.md) adds a signing CA with
-concrete certificates and a direct-flight responder. The [client acceptance
-proof](CLIENT-ACCEPTANCE.md) covers every nonempty reply to a successfully
-built first offer at the protocol and record layers. Two concrete input
-families also reach a successful second connect through the original BIO
-driver. That last result uses one isolated native computation. A complete
+concrete certificates and a direct-flight responder. The [client driver proof](CLIENT-ACCEPTANCE.md)
+derives both `connect` calls from setup, three random draws and a nonzero
+X25519 result on supported inputs outside the retry case. Lean discharges
+these conditions for two families of inputs and proves positive delivery
+probability. Both results use only the standard Lean axioms. A complete
 witness still needs key counting, uniform client execution, cost and
 coverage proofs.
 
@@ -66,6 +66,11 @@ The default build includes the tests. The first replay checks the package declar
 against their imports. The fresh replay checks the public root and its dependencies from
 an empty Lean kernel environment. Both use Lean's kernel. [Checks](TlsAuthentication/Checks.lean)
 also restricts the listed theorems to `propext`, `Classical.choice`, and `Quot.sound`.
+
+The [concrete runs](CLIENT-ACCEPTANCE.md#trust-and-reproduction) are a separate
+build target because reducing the cryptographic test inputs in the kernel
+requires substantial time and memory. [CheckDriver.lean](CheckDriver.lean)
+applies the same axiom restriction to those proofs.
 
 ## Adaptive composition
 
