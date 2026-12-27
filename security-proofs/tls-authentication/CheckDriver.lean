@@ -1,3 +1,4 @@
+import TlsAuthentication.Witness.AllInputs
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import TlsAuthentication.Witness.ConcreteAcceptance
@@ -28,6 +29,15 @@ run_cmd do
       ``Witness.Site.SampleRun.accepts,
       ``Witness.Site.SampleRun.connected,
       ``Witness.Site.SampleRun.client_steps,
+      ``Witness.Site.SampleRun.all_client_steps,
+      ``Witness.Site.SampleRun.all_ordinary,
+      ``Witness.Site.SampleRun.live,
+      ``Witness.Site.SampleRun.exact_delivery,
+      ``Witness.Site.SampleRun.exact_implementation_delivery,
+      ``Witness.Site.SampleRun.shared_branches,
+      ``Witness.Site.SampleRun.instance_iff,
+      ``Witness.Site.SampleRun.realizable,
+      ``Witness.Site.SampleRun.complete_of_work,
       ``Witness.Site.SampleRun.positive_probability] do
     let axioms ← Lean.collectAxioms name
     for ax in axioms do
@@ -41,3 +51,11 @@ open TlsAuthentication.Witness.Site
 #print axioms SampleRun.connected
 #print axioms SampleRun.client_steps
 #print axioms SampleRun.positive_probability
+#print axioms SampleRun.all_ordinary
+#print axioms SampleRun.live
+#print axioms SampleRun.exact_delivery
+#print axioms SampleRun.exact_implementation_delivery
+#print axioms SampleRun.shared_branches
+#print axioms SampleRun.instance_iff
+#print axioms SampleRun.realizable
+#print axioms SampleRun.complete_of_work

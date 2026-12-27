@@ -13,3 +13,12 @@ public import TlsAuthentication.Witness.Example
 public import TlsAuthentication.Witness.ClientSteps
 public import TlsAuthentication.Witness.ClientAcceptance
 public import TlsAuthentication.Witness.DriverExecution
+public import TlsAuthentication.Provenance
+public import TlsAuthentication.Foundations.OriginsSession
+public import TlsAuthentication.Foundations.CaptureProof
+public import TlsAuthentication.Foundations.CaptureTrace
+public import TlsAuthentication.Foundations.PathLedger
+public import TlsAuthentication.Witness.RelayTransfer
+public import TlsAuthentication.Witness.UniformCapacity
+public import TlsAuthentication.Witness.LedgerCanonical
+public import TlsAuthentication.Witness.FirstConnect

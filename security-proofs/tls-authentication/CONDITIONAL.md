@@ -1,6 +1,6 @@
 # First-connect server authentication
 
-The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has six admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
+The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has five admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
 
 The [deployment construction](WITNESS.md) proves that one candidate enrollment rule is inconsistent with the trust policy, gives a conditional alternative and identifies security bounds required of every possible witness.
 
@@ -68,14 +68,13 @@ B = 32768 CA + 2 signature + 2 generator + 4 hash
 
 ## Remaining proofs
 
-The [checked deductions](TlsAuthentication/Contract.lean#L141-L186) use the six fields of [Remaining](TlsAuthentication/Contract.lean#L83-L124). The corresponding assignments in [Conditional.lean](TlsAuthentication/Conditional.lean) are the only admissions.
+The [checked deductions](TlsAuthentication/Contract.lean#L141-L186) use the six fields of [Remaining](TlsAuthentication/Contract.lean#L83-L124). [Server provenance is proved](TlsAuthentication/Provenance.lean). Five general assignments in [Conditional.lean](TlsAuthentication/Conditional.lean) remain admitted. [The checked site-specific proof](FIRST-CONNECT.md) spells out narrower obligations sufficient for the original conclusion.
 
-1. **Origins.** Prove global single use, provenance of each logged flight and agreement of key exchange for all issued-wire witnesses.
-2. **Recording.** Reconstruct the canonical action sequence, time and record streams for all successful original client runs, including compromised ones. Prove erasure, capture, uniqueness and record fidelity.
-3. **Authorization.** Use independent approval, or extract a new CA-signed TBS. Handle aliases, encodings, the path length factor and the full simulator cost.
-4. **Signature.** Simulate chosen signing and corruption, couple adaptive query coins to slots and extract the actual fresh message and valid signature.
-5. **Transcript.** Handle the [ordinary ServerHello omission](../../spec/tls/Messages/KeyExchange.lean#L84-L88), retry reconstruction, new signatures and challenged hash collisions. An encoding discrepancy by itself gives no collision.
-6. **Session.** Prove matching and uniqueness on previously signed messages, including replay and changed signatures. Justify honest-share embedding against active input, all oracle calls, aborts, verification attempts and loss factors.
+1. **Recording.** Establish the local [connect-loop invariant](TlsAuthentication/Foundations/CaptureProof.lean) that tracks draws, states, record boundaries and stream contents. The successful pure protocol trace already determines the wire and checked flight.
+2. **Authorization.** For a canonical issuer ledger, [path induction and a one-offset union bound](TlsAuthentication/Foundations/PathBound.lean) leave a circuit construction, including the body limit. The general theorem would also need to handle arbitrary permitted ledgers.
+3. **Signature.** Build the [adaptive signing and disclosure simulation](TlsAuthentication/Foundations/SignatureBound.lean). The tag and verifier arguments are checked for all captured schemes.
+4. **Transcript.** [The exceptional capture](TlsAuthentication/Foundations/CaptureBinding.lean#L200) has the reserved random in the final ServerHello. [The remaining estimate](TlsAuthentication/Foundations/TranscriptBound.lean) concerns an authorized, previously signed input outside the meter exception.
+5. **Session.** [The duplicate-random term and peer uniqueness](TlsAuthentication/Foundations/OriginsSession.lean) have checked proofs. Bound disagreement of the signed messages and key-exchange inputs, including replay, changed signatures and verification attempts.
 
 The generic [assembly proof](TlsAuthentication/Assembly.lean#L207) and [deployment composition](TlsAuthentication/Assembly.lean#L245) are complete. They do not validate the proposed reduction constants by themselves.
 
@@ -89,7 +88,7 @@ lake env leanchecker --fresh --verbose TlsAuthentication
 lake build +TlsAuthentication.Conditional:olean
 ```
 
-The default [regression checks](TlsAuthentication/Checks.lean) reject imports of the open module and unexpected dependencies in checked theorems. The separate build currently emits six admission warnings. Compare the checked and open layers in Lean.
+The default [regression checks](TlsAuthentication/Checks.lean) reject imports of the open module and unexpected dependencies in checked theorems. The separate build currently emits five admission warnings. Compare the checked and open layers in Lean.
 
 ```lean
 import TlsAuthentication

@@ -1,8 +1,8 @@
 # What the eight computational assumptions buy
 
-**The deployment witness remains open.** The eight security bounds are explicit hypotheses. The strongest site-specific result is [`Example.realizable`](TlsAuthentication/Witness/Example.lean#L189-L197). It uses a concrete signing CA, a direct-flight responder with a public front end, the original client and a five-round relay. In addition to the games it still needs a key-counting bound, a separated backup derivation and proofs about execution. No proof here establishes that one real implementation and front end satisfy all of those premises.
+**The deployment witness remains open.** [The concrete iff theorem](TlsAuthentication/Witness/ConcreteDeployment.lean#L59) reduces the calibrated instance for this exact relay to the eight security games once the separate deployment inputs are proved. The [explicit test-key specialization](TlsAuthentication/Witness/AllInputs.lean#L66) discharges key separation. The sampler bound, verifier budget, endpoint circuits and implementation coverage and loss bounds remain open.
 
-[Client acceptance](CLIENT-ACCEPTANCE.md) instantiates the front end. The driver proof derives the ClientHello, server response and two `connect` results from local facts about setup, the generator and X25519. The kernel checks these facts for both issuer branches, which establishes positive delivery probability. Universal execution and the 99% delivery goal remain open.
+[Client acceptance](CLIENT-ACCEPTANCE.md) holds for all supported nonreserved tapes. The [original law gives delivery probability 1 − 2⁻²⁵⁶](TlsAuthentication/Witness/ExactDelivery.lean#L103). The [authentication reductions](FIRST-CONNECT.md) concern a different quantifier over arbitrary eligible network programs.
 
 ## What the theorem quantifies over
 
@@ -22,9 +22,8 @@ With the remaining premises supplied, [`non_game_fields`](TlsAuthentication/Witn
 
 | Input | Remaining work |
 | --- | --- |
-| [`PreimageBound`](TlsAuthentication/Witness/KeySampling.lean#L20-L26) and backup | Show that every public key has at most 2¹²⁷ input seeds under the actual Ed25519 derivation, or prove the required enrollment bounds another way. Supply a separated backup appropriate to the chosen CA. This counting claim remains unproved even with the signature hypothesis in scope. |
-| [`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) | Establish the [setup, three draw transitions and nonzero X25519 result](TlsAuthentication/Witness/DriverExecution.lean#L71-L81) for every supported nonreserved tape. [Driver execution](TlsAuthentication/Witness/DriverExecution.lean#L82-L136) and [the reduction to ClientSteps](TlsAuthentication/Witness/ClientSteps.lean#L55-L74) then suffice. Lean [proves the resulting steps](TlsAuthentication/Witness/ConcreteAcceptance.lean#L64-L80) for two families. |
-| [Execution costs](TlsAuthentication/Witness/ConditionalSite.lean#L87-L101) | Prove the 256-byte random cap for each reachable connect. Exhibit bounded circuits for routing, signing and key exchange. |
+| [`PreimageBound`](TlsAuthentication/Witness/KeySampling.lean#L20-L26) | Establish the sampling bound for the actual enrollment or derive the required dispersion another way. The public backup fixture has a proved key inequality. No security game is proved for that fixture. |
+| [Adversarial resource use](TlsAuthentication/Witness/ConcreteDeployment.lean#L29-L44) | [The host-use proof](TlsAuthentication/Witness/UniformCapacityCertificate.lean#L146) reduces the 256-byte cap to a local verifier budget. Establish that budget and exhibit bounded circuits for routing, signing and key exchange. |
 | [Domain and losses](TlsAuthentication/Witness/Residual.lean#L73-L85) | Supply the actual implementation certificate and show it covers completed reference runs. Bound both the long-prefix and divergence probabilities by 2⁻⁵⁰ for every eligible network program. These are sufficient targets for this construction. |
 
 ## Why the eight games alone cannot justify an arbitrary deployment
@@ -51,6 +50,9 @@ open TlsAuthentication.Witness.Site
 #print Direct.Eight
 #print Direct.ClientSteps
 #print Direct.Execution
+#print Example.DeploymentInputs
+#check Example.fixed_instance
+#check Example.complete_of_work
 #check Example.realizable
 #print axioms Example.realizable
 #print axioms Example.enrollment_exists

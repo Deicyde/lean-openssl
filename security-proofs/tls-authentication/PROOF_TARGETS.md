@@ -1,7 +1,7 @@
 # TLS 1.3 server authentication at first connect
 
 **Current proof entry point.** See the [conditional theorem and hypotheses](CONDITIONAL.md)
-for the six open proofs and the separate deployment-existence requirement. This document describes the underlying target
+for the five open proofs and the separate deployment-existence requirement. This document describes the underlying target
 and more general experiment. The conditional theorem fixes the circuit interpreter and
 uses a server with atomic release of each successful signature and its Finished flight.
 
@@ -175,7 +175,7 @@ It does not silently identify the respective terms.
 ## Assignable proof tasks
 
 The table maps the underlying obligations to work items. For the current profile,
-import `TlsAuthentication.Contract` and implement the [six remaining fields](TlsAuthentication/Contract.lean#L83-L124).
+import `TlsAuthentication` and see the [checked reductions and remaining work](FIRST-CONNECT.md). The [six fields](TlsAuthentication/Contract.lean#L83-L124) include the proved server provenance field.
 Build independent files against the checked modules. Avoid importing the admitted proofs.
 
 | File | Deliverable and proof boundary |

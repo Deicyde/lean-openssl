@@ -2,7 +2,7 @@
 
 **The complete existence claim remains open.** The [original goal](TlsAuthentication/Contract.lean#L51-L70) needs one actual deployment, sampler, service plan and verified implementation that satisfy all the conditions together. This package proves a partial construction, excludes one enrollment scheme and derives necessary security bounds for every possible witness. It leaves the original contract and Axiom's spec unchanged.
 
-See [the eight-game construction](EIGHT-GAMES.md) for the concrete certificates, the direct-flight responder, the remaining execution conditions and two conditional separation results. The sections below describe the more general construction.
+See [the eight-game construction](EIGHT-GAMES.md) for the concrete certificates, the direct-flight responder, the remaining execution conditions and two conditional separation results. The example now has [exact raw delivery probability 1 − 2⁻²⁵⁶](FIRST-CONNECT.md). The sections below describe the more general construction.
 
 ## One enrollment scheme is impossible
 
@@ -38,11 +38,11 @@ The [profile](TlsAuthentication/Witness/Site.lean) fixes a single direct flight 
 2. Prove the host request cap on every supported adaptive run. Bound the exposed material and exhibit the routing, signing and key exchange circuits.
 3. Take the [eight games](TlsAuthentication/Contract.lean#L35-L49) as explicit assumptions at the chosen resource limits. The example route targets 2⁻⁶⁴ per game at 2⁵⁶ description bits. These values are sufficient choices. Other witnesses can allocate risk differently.
 4. Supply the actual verified implementation and its domain. Bound both exceptional probabilities by 2⁻⁵⁰ per eligible program for this route. Equivalence on covered runs alone gives no such mass estimate.
-5. Establish the fixed widths and public openings for the actual client. Prove the ordinary four-call success probability is strictly above 99% on the original law, counting loops and failed connections against success.
+5. Establish the fixed widths and public openings and prove raw delivery above 99% on the original law. [The example discharges these obligations](TlsAuthentication/Witness/UniformDelivery.lean#L58).
 
 The [necessary bounds](TlsAuthentication/Witness/Necessary.lean) apply even to a different choice of deployment or budget. Every `Realizable` witness entails a fresh-prefix transcript collision probability at most 2⁻³⁴ under the explicit uniform 32-byte challenge for every eligible player with 2³⁰ description bits and at most one query. It also entails Finished and record security at 2⁻⁵⁷ with one and sixteen queries respectively. These are consequences a witness would prove. They are not established bounds on the algorithms.
 
-Even a complete deployment witness would leave the [six authentication proof tasks](TlsAuthentication/Contract.lean#L83-L124) separate. The default package excludes the admitted proofs in `Conditional.lean`.
+The [six authentication tasks](TlsAuthentication/Contract.lean#L83-L124) are separate from the deployment witness. [Provenance](TlsAuthentication/Provenance.lean) is proved and [five tasks remain](FIRST-CONNECT.md). The default package excludes the admitted proofs in `Conditional.lean`.
 
 ## Reproduce
 

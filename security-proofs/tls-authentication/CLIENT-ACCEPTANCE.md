@@ -1,6 +1,8 @@
 # Does Axiom’s TLS client accept this server?
 
-**Yes, for two families of inputs.** Lean proves that the original client connects to the constructed server, reports the issued certificate and installs the same application traffic secrets as the server in both directions. The proof uses only `propext`, `Classical.choice` and `Quot.sound`. It also proves that delivery has strictly positive probability under the original law. Whether delivery exceeds 99% remains open.
+**Yes, for every supported tape outside the reserved server random.** Lean proves that the original client connects to the constructed server, reports the issued certificate and installs the same application traffic secrets as the server in both directions. The [exact raw delivery probability](TlsAuthentication/Witness/AllInputs.lean#L30-L33) is **1 − 2⁻²⁵⁶** under the original law. This settles the honest delivery threshold. [Adversarial authentication](FIRST-CONNECT.md) remains conditional.
+
+[Uniform setup and draws](TlsAuthentication/Witness/UniformRng.lean) and [nonzero honest X25519 exchange](TlsAuthentication/Witness/HonestExchange.lean) discharge the driver premises for all supported ordinary tapes. [The same five-round relay](TlsAuthentication/Witness/ExactDelivery.lean) receives no server flight on the reserved random. [Relay termination and observable transfer](TlsAuthentication/Witness/RelayTransfer.lean) cover both cases when the implementation certificate applies.
 
 ## How the driver follows the protocol trace
 
@@ -51,11 +53,11 @@ The [final checks](TlsAuthentication/Witness/ClientRun.lean#L32-L74) require exa
 
 The [two families](TlsAuthentication/Witness/SampleRun.lean#L22-L61) exercise the ordinary CA and the fallback after the primary CA and service start with identical seed halves. Lean [checks both issuer choices](TlsAuthentication/Witness/SampleRun.lean#L112-L131). Each family fixes 64 enrollment bytes, 64 server bytes, and 48 host bytes. All 32 remaining server bytes and all 16,592 remaining host bytes may vary independently. The [prefix proof](TlsAuthentication/Witness/ClientPrefix.lean#L60-L100) shows why those bytes cannot change the result. The private keys here are public test fixtures and must never be used in production.
 
-[`positive_probability`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L82-L85) proves that the relay’s raw delivery probability is strictly positive under the original unconditioned law. No computational security bound enters this argument. Positive probability alone gives no useful lower bound near 99%.
+The two families remain useful checks of the concrete CA branches. [The uniform proof](TlsAuthentication/Witness/UniformDelivery.lean) varies every source of randomness and discharges all three original `ClientSteps` obligations. It uses no computational security premise.
 
 ## Trust and reproduction
 
-[`SampleRun.executed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L22-L30) discharges the driver premises separately for the two fixed inputs. The kernel checks [both Ed25519 inequalities](TlsAuthentication/Witness/DriverKeys.lean#L21-L28), [setup](TlsAuthentication/Witness/DriverRng.lean#L147), the [three handshake draws](TlsAuthentication/Witness/DriverRngDraws.lean) and [both X25519 results](TlsAuthentication/Witness/DriverExchange.lean#L20-L33). The [generator checkpoints](TlsAuthentication/Witness/DriverRngData.lean) are candidate values. Lean checks the [ticket](TlsAuthentication/Witness/DriverRngTicket.lean), [cookies](TlsAuthentication/Witness/DriverRngCookies.lean) and subsequent transitions from the original generator definitions.
+[`SampleRun.executed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L22-L30) discharges the driver premises separately for the two fixed inputs. The kernel checks [both Ed25519 inequalities](TlsAuthentication/Witness/DriverKeys.lean#L21-L28), [setup](TlsAuthentication/Witness/DriverRng.lean#L27), the [three handshake draws](TlsAuthentication/Witness/DriverRngDraws.lean) and [both X25519 results](TlsAuthentication/Witness/DriverExchange.lean#L20-L33). The [generator checkpoints](TlsAuthentication/Witness/DriverRngData.lean) are candidate values. Lean checks the [ticket](TlsAuthentication/Witness/DriverRngTicket.lean), [cookies](TlsAuthentication/Witness/DriverRngCookies.lean) and subsequent transitions from the original generator definitions.
 
 The [original Boolean certificate](TlsAuthentication/Witness/SampleRun.lean#L96-L102) is unchanged. [`computed`](TlsAuthentication/Witness/ConcreteAcceptance.lean#L32-L36) uses the two inequalities and [converts the proved executions back to successful checks](TlsAuthentication/Witness/DriverCheck.lean#L23-L29). The concrete runs require no trusted compiler evaluation. [Default regressions](TlsAuthentication/Checks.lean) and [concrete regressions](CheckDriver.lean) reject any dependency outside the three standard axioms listed above.
 
@@ -70,9 +72,9 @@ lake env leanchecker --fresh --verbose TlsAuthentication
 The optional concrete target uses kernel reduction for the cryptographic inputs. Allow several minutes and tens of GiB of memory. Limit concurrent build jobs on smaller systems.
 
 ```sh
-lake build +TlsAuthentication.Witness.ConcreteAcceptance:olean
+lake build +TlsAuthentication.Witness.AllInputs:olean +TlsAuthentication.Witness.ConcreteAcceptance:olean
 lake env lean CheckDriver.lean
-lake env leanchecker --fresh --verbose TlsAuthentication.Witness.ConcreteAcceptance
+lake env leanchecker --fresh --verbose TlsAuthentication.Witness.AllInputs
 lake env lean -s 65536 --run CheckAcceptance.lean
 ```
 
@@ -80,4 +82,4 @@ lake env lean -s 65536 --run CheckAcceptance.lean
 
 ## What remains open
 
-[`ClientSteps`](TlsAuthentication/Witness/ConditionalSite.lean#L56-L69) quantifies over all supported inputs. [`steps_of_all`](TlsAuthentication/Witness/ClientSteps.lean#L55-L74) would finish that obligation if the premises of [`Driver.executes`](TlsAuthentication/Witness/DriverExecution.lean#L71-L81) were proved for every supported nonreserved tape. The two families vary only unused bytes. The [remaining deployment requirements](EIGHT-GAMES.md) include key counting, execution costs, security bounds and implementation coverage. These results concern the Lean specification. They do not certify a deployed OpenSSL or WASM binary.
+The [remaining deployment requirements](EIGHT-GAMES.md) include key counting, adversarial resource use and implementation coverage. [The authentication proof](FIRST-CONNECT.md) additionally needs an invariant for arbitrary connect calls and reductions to the computational games. No deployed OpenSSL or WASM binary is certified here.

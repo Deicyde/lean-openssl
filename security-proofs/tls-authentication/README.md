@@ -5,12 +5,16 @@ This package proves adaptive composition for Axiom's existing
 it to an initial TLS connection. It imports the original [TLS specification](../../spec/Spec.lean).
 All changes are confined to this package. No concrete WASM implementation is bundled here.
 
-**Status.** [`Experiment.missingFlight_zero`](TlsAuthentication/MissingFlight.lean#L126)
-proves the driver term is exactly zero. Every first successful connect in the modeled
-schedule has a checked reference handshake, a reported certificate with the validated
-leaf key, and the corresponding application secrets in both directions. The remaining
-terms concern authorization, cryptography and coverage of implementation equivalence.
-The experiment covers one client connection and an atomic, single-use server model.
+**[First-connect status](FIRST-CONNECT.md).** The specified five-round relay
+gets a successful, byte-delivered connection with probability exactly
+**1 − 2⁻²⁵⁶** under the original law. [The implementation result](TlsAuthentication/Witness/RelayTransfer.lean)
+requires a verification certificate covering those calls. Authentication
+against arbitrary eligible network programs is still conditional.
+
+[`Experiment.missingFlight_zero`](TlsAuthentication/MissingFlight.lean#L126)
+proves the driver term is zero. [Server provenance](TlsAuthentication/Provenance.lean)
+is proved for every server satisfying the local model. The experiment covers one
+initial client connection and an atomic, single-use server model.
 
 ## Deployment witness
 
@@ -21,25 +25,25 @@ The [eight-game construction](EIGHT-GAMES.md) adds a signing CA with
 concrete certificates and a direct-flight responder. The [client driver proof](CLIENT-ACCEPTANCE.md)
 derives both `connect` calls from setup, three random draws and a nonzero
 X25519 result on supported inputs outside the retry case. Lean discharges
-these conditions for two families of inputs and proves positive delivery
-probability. Both results use only the standard Lean axioms. A complete
-witness still needs key counting, uniform client execution, cost and
-coverage proofs.
+these conditions for [all such tapes](TlsAuthentication/Witness/AllInputs.lean).
+The remaining [deployment inputs](TlsAuthentication/Witness/ConcreteDeployment.lean)
+concern key sampling, certificate draw budgets, circuit costs, domain and losses.
 
 ## Conditional theorem
 
 [**The revised contract**](CONDITIONAL.md) separates a calibrated deployment
-from the six open proofs. The default package proves [generic assembly and
+from the five open proofs. The default package proves [generic assembly and
 implementation transfer](TlsAuthentication/Assembly.lean#L183-L213), the
 [quantitative relay consequence](TlsAuthentication/Assembly.lean#L297-L336)
 and [both deductions from six explicit tasks](TlsAuthentication/Contract.lean#L141-L165).
 The checked deployment goal [`Complete`](TlsAuthentication/Contract.lean#L168)
 requires an actual instance for the specified sampler, service and implementation.
-**No such instance is claimed.** [The example](TlsAuthentication/Calibration.lean)
-checks arithmetic only.
+**No such instance is claimed.** [The checked specialization](TlsAuthentication/Witness/FirstConnect.lean)
+derives the original conclusion with explicit outstanding hypotheses. The
+[calibration](TlsAuthentication/Calibration.lean) checks the numerical arithmetic.
 
 [Conditional.lean](TlsAuthentication/Conditional.lean) is deliberately outside the
-default build. Its six `sorry` declarations are the remaining proof assignments.
+default build. Its five `sorry` declarations are the remaining proof assignments.
 The headline corollaries in that file depend on those admissions. Check them with
 `lake build +TlsAuthentication.Conditional:olean`.
 

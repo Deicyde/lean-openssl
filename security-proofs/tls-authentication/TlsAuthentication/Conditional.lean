@@ -1,11 +1,11 @@
 module
 
-public import TlsAuthentication.Contract
+public import TlsAuthentication.Provenance
 
 /-!
 # Open reductions for the calibrated first-connect theorem
 
-Only the six tasks in this file are admitted. The checked package contains
+Only the five tasks in this file are admitted. The checked package contains
 `compose`, `assure` and both deductions from those six statements.
 The two headline corollaries here inherit the outstanding admissions.
 No witness for `Realizable` is postulated or inferred.
@@ -19,13 +19,6 @@ attribute [local irreducible] Game.HostUse
 
 variable (d : Deployment Ω S) (plan : ServicePlan S) (en : Enrollment Ω)
   (v : VerifiedImplementation d.address) (q : Resources) (e : Advantages)
-
-set_option warningAsError false in
-/-- Prove global single use, origin of each emitted flight and agreement
-of key-exchange results with every issued-wire witness. The local server law,
-adaptive log projections, entropy and adversary bounds are already proved. -/
-public theorem origins (hServer : HonestServer d.game plan) : d.game.ServerOrigins := by
-  sorry
 
 set_option warningAsError false in
 /-- Instrument the original reference step. No authentication or primitive
@@ -93,7 +86,7 @@ private theorem pending : Remaining d plan en v q e :=
     signature d plan en v q e, transcript d plan en v q e, session d plan en v q e⟩
 
 /-- Calibrated risk for the original reference and its supplied implementation.
-This corollary depends on the six open tasks. -/
+This corollary depends on the five open tasks. -/
 public theorem axiom_tls_authentication_risk
     (env : Environment d plan en q) (games : Primitives d plan en q e)
     (small : (budget d v plan q e).total ≤ maxRisk) :
@@ -102,13 +95,13 @@ public theorem axiom_tls_authentication_risk
   risk_from_six (pending d plan en v q e) env games small
 
 /-- An input certificate is required for the very same deployment, sampler,
-implementation, resource vector and relay. All six tasks remain open. -/
+implementation, resource vector and relay. Five tasks remain open. -/
 public theorem axiom_tls_server_authentication (relay : d.Attacker)
     (h : Instance d plan en v q e relay) :
     ∃ r : Recorder, Assurance d v r relay (budget d v plan q e) :=
   full_from_six (pending d plan en v q e) h
 
-/-- Closing the six reductions would still leave an explicit existence goal.
+/-- Closing the remaining reductions would still leave an explicit existence goal.
 No global instance or independent binary-equivalence claim is admitted here. -/
 public theorem complete_if_realizable (witness : Realizable d plan en v) :
     Complete d plan en v :=
