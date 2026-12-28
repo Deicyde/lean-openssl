@@ -76,12 +76,12 @@ private theorem complete_live {x : Option Unit}
 private theorem connect_live {x : Option Result}
     (h : StepAt ans n connect.run env s x t m)
     (live : t.stage ≠ .failed) :
-    t = s ∨ At ans n continueHandshake env {s with status.wantRead := false} () t m := by
+    (t = s ∧ n = m) ∨ At ans n continueHandshake env {s with status.wantRead := false} () t m := by
   unfold connect at h
   have h := call_at_get h
   dsimp only at h
   split at h
-  · cases h; exact .inl rfl
+  · cases h; exact .inl ⟨rfl,rfl⟩
   right
   rcases call_at_cases h with stop | ⟨_,mid,_,clear,h⟩
   · cases stop
@@ -94,7 +94,7 @@ private theorem connect_live {x : Option Result}
 private theorem execute_live {r : Result}
     (h : StepAt ans n (execute .connect) env s r t m)
     (alive : s.stage ≠ .failed) (live : t.stage ≠ .failed) :
-    (∃ status, t = {s with status := status}) ∨
+    (∃ status, t = {s with status := status} ∧ n = m) ∨
     ∃ status, At ans n continueHandshake env {s with status := status} () t m := by
   unfold execute runCall at h
   obtain ⟨first,mid,i,read,h⟩ := op_at_bind h
@@ -111,6 +111,23 @@ private theorem execute_live {r : Result}
     · exact .inl ⟨_,eq⟩
     · exact .inr ⟨_,ran⟩
 
+/-- Host counters just after the mandatory time query. -/
+@[expose] public def beginCounts : Count := fun o => if o = .clock then 1 else 0
+
+public theorem live_connect_counted {addr : Vector UInt8 4} {reply : Result}
+    (run : (Spec.TlsConn.step addr s .connect).run.runFrom ans (fun _ => 0) =
+      (.done (t,reply),m))
+    (alive : s.stage ≠ .failed) (live : t.stage ≠ .failed) :
+    (∃ status, t = {s with status := status} ∧ beginCounts = m) ∨
+    ∃ status, At ans beginCounts continueHandshake ⟨addr, ans .clock 0 / 10^9⟩
+      {s with status := status} () t m := by
+  unfold Spec.TlsConn.step at run
+  obtain ⟨time,idx,clock,h⟩ := split_at run
+  cases clock
+  obtain ⟨⟨result,last⟩,j,body,h⟩ := split_at h
+  cases h
+  exact execute_live body alive live
+
 /-- The live API call either changed only status or ran the actual
 handshake continuation after one clock read and no host random bytes. -/
 public theorem live_connect {addr : Vector UInt8 4} {reply : Result}
@@ -124,13 +141,8 @@ public theorem live_connect {addr : Vector UInt8 4} {reply : Result}
   let final := ((Spec.TlsConn.step addr s .connect).run.runFrom ans initial).2
   have exactRun : (Spec.TlsConn.step addr s .connect).run.runFrom ans initial =
       (.done (t,reply),final) := Prod.ext run rfl
-  unfold Spec.TlsConn.step at exactRun
-  obtain ⟨time,idx,clock,h⟩ := split_at exactRun
-  cases clock
-  obtain ⟨⟨result,last⟩,m,body,h⟩ := split_at h
-  cases h
-  rcases execute_live body alive live with unchanged | ⟨status,ran⟩
-  · exact .inl unchanged
+  rcases live_connect_counted exactRun alive live with ⟨status,eq,_⟩ | ⟨status,ran⟩
+  · exact .inl ⟨status,eq⟩
   · exact .inr ⟨_,_,_,_,⟨status,rfl⟩,⟨_,rfl⟩,rfl,ran⟩
 
 end TlsAuthentication.Targets.Recorder

@@ -13,9 +13,12 @@ against arbitrary eligible network programs is still conditional.
 
 [`Experiment.missingFlight_zero`](TlsAuthentication/MissingFlight.lean#L126)
 proves the driver term is zero. [Server provenance](TlsAuthentication/Provenance.lean)
-is proved for every server satisfying the local model. [Client recording](TlsAuthentication/Foundations/FullRecording.lean#L60-L74)
+is proved for every server satisfying the local model. [Client recording](TlsAuthentication/Foundations/FullRecording.lean#L61-L75)
 is proved for every deployment satisfying the clock and framing conditions. The experiment covers one
 initial client connection and an atomic, single-use server model.
+
+[CA replay and its work limit](AUTHORIZATION.md) explains the checked circuit construction,
+the lower bound for enumerating delivered inputs and the remaining authorization case.
 
 ## Deployment witness
 

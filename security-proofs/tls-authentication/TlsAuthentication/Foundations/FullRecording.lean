@@ -1,5 +1,6 @@
 module
 
+public import TlsAuthentication.Foundations.Causal
 public import TlsAuthentication.Foundations.TrackContinue
 public import TlsAuthentication.Foundations.ShapeFinish
 public import TlsAuthentication.Foundations.ShapeDrain
@@ -25,11 +26,11 @@ public theorem all_advances :
 
 /-- The same annotation on every input, selected solely from the per-call
 semantics. Extraction from the resulting trace is the fixed decoder. -/
-public noncomputable def actual : Annotation := Classical.choose all_advances
+public noncomputable def actual : Annotation := causal
 
 public theorem actual_advances (addr : Vector UInt8 4) (cfg : Config) :
     Advances addr actual (Total cfg) :=
-  Classical.choose_spec all_advances addr cfg
+  causal_advances addr cfg
 
 public theorem finish_total {cfg : Config} (frame : firstHelloSize cfg ≤ 2^14) :
     Finishes cfg (Total cfg) := by

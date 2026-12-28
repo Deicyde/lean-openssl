@@ -29,8 +29,9 @@ public theorem authorization
     (hCA : AuthorityIntegrity d.game en.book (q.limits 0) e.authority)
     (hErrors : e.Nonnegative) (r : Recorder) (hr : Recording d r) :
     d.game.AuthorizationBound r (budget d v plan q e) := by
-  suffices replay : Authority.BodyReplay d plan en q from
-    Authority.authorization_of_body env replay hCA v r hr
+  suffices pending : Authority.Residual d plan en q e.authority from
+    Authority.authorization_of_residual env hCA hErrors pending v r hr
+  intro positive nontrivial a z i hi cost mass
   sorry
 
 set_option warningAsError false in
