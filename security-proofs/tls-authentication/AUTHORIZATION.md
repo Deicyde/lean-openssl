@@ -1,6 +1,6 @@
 # Which certificate replays fit the CA game?
 
-**The CA input and the allowed independent advice determine the certificate body.** Lean proves that a finite circuit can reproduce it. The original [authorization theorem](TlsAuthentication/Conditional.lean#L28-L38) also imposes a work limit. The general case at that limit remains open.
+**The CA input and the allowed independent advice determine the certificate body.** Lean proves that a finite circuit can reproduce it. The original [authorization theorem](TlsAuthentication/Conditional.lean#L28-L40) also imposes a work limit. The general case at that limit remains open.
 
 [The uniform extraction proof](REDUCTIONS.md#authorization) gives one common certificate offset for matching game inputs and independent advice. Compiling that function within the original work budget remains open.
 
@@ -27,13 +27,15 @@ The [selective reduction](TlsAuthentication/Foundations/ReplayResidual.lean#L93)
 
 The two tests apply separately to each selection of fixed advice. The proof uses the original union over offsets and charges the overrun once. It assumes neither a new security game nor a bigger work limit.
 
+[The byte-by-byte construction](TlsAuthentication/Foundations/CaSynthesis.lean#L82-L108) gives a further sufficient condition. For each output byte, choose up to 27 input wires at the example calibration. Two relevant rows agreeing on those wires must give the same byte whenever both packets contain it. Different bytes may use different wires. Lean checks the combined cost of all 16,384 byte tables, including operand and output addresses. It remains open whether the necessary dependencies hold in general.
+
 ## What remains
 
 For positive CA error with a nontrivial union bound, [`Residual`](TlsAuthentication/Foundations/ReplayResidual.lean#L48-L60) requires an eligible CA player for the cases that exceed both tests. On each required input that player must return a candidate satisfying the existing CA predicate. [Reproducing the full certificate body](TlsAuthentication/Foundations/ReplayResidual.lean#L55-L61) is sufficient. The number of rows meeting the edge condition has no established upper bound small enough to discharge this requirement in general.
 
 There is a checked reason to avoid enumerating all successful inputs. Under the environment, nonnegative prices, risk budget and raw delivery requirements, [some fixed advice has more than 2¹²⁷ distinct delivered inputs](TlsAuthentication/Foundations/ReplayMass.lean#L102). This already excludes failures and overruns. Even after projecting the wire positions, [one row per such input exceeds the 2⁵⁶ work limit](TlsAuthentication/Foundations/ReplayPrice.lean#L97) for this compiler. This lower bound concerns the delivery table. It says nothing about how many rows contain an unissued edge or how small a direct computation can be.
 
-[`security_of_residual`](TlsAuthentication/ReplayBounds.lean#L32-L51) composes this narrower obligation with the signature, transcript and session simulations. The original [four open statements](TlsAuthentication/Conditional.lean#L28-L94) retain their hypotheses and still depend on `sorryAx`. The checked package and the concrete relay example are built separately from that file.
+[`security_of_residual`](TlsAuthentication/ReplayBounds.lean#L32-L51) composes this narrower obligation with the signature, transcript and session simulations. The original [four open statements](TlsAuthentication/Conditional.lean#L28-L107) retain their hypotheses and still depend on `sorryAx`. The checked package and the concrete relay example are built separately from that file.
 
 ## Grouping samples by the certificate that works
 

@@ -1,13 +1,13 @@
 module
 
-public import TlsAuthentication.Selective
-public import TlsAuthentication.Foundations.CompiledPolicy
+public import TlsAuthentication.Synthesis
 
 /-!
 # Open reductions for the calibrated first-connect theorem
 
-The four original statements below remain open. Each proof applies a
-checked reduction and stops at the missing simulation construction.
+Four construction tasks remain open. Signing and transcript binding
+share a single construction for the actual recorder. All transfers
+to arbitrary complete and faithful recorders are checked separately.
 The checked root separately proves server provenance and client recording.
 The two headline corollaries here inherit the outstanding admissions.
 No witness for `Realizable` is postulated or inferred.
@@ -33,11 +33,22 @@ public theorem authorization
   suffices pending : Authority.Residual d plan en q e.authority from
     Authority.authorization_of_residual env hCA hErrors pending v r hr
   intro positive nontrivial a z i hi cost mass
+  by_cases localBytes : Authority.Columns.Feasible d plan en q a z i
+  · exact (localBytes.compiled env).covers env
   by_cases code : Authority.Stream.Compiled d plan en q a z i
   · exact code.covers env
   sorry
 
 set_option warningAsError false in
+private theorem signing_work (env : Environment d plan en q) :
+    Signatures.Residual d plan en q (Recorder.instrument Recorder.actual) e.signature := by
+  intro positive small a z cost mass
+  by_cases fits : Signatures.Order.Synthesis.work d plan q a z ≤ q.work
+  · exact Signatures.Order.Synthesis.covers env fits
+  by_cases code : Signatures.Order.Compiled d plan q a z
+  · exact code.actual_covers env
+  sorry
+
 /-- Simulate every slot with the multi-key signing/disclosure oracle. Extract
 a fresh message with the original verifier, including its randomized checks. -/
 public theorem signature
@@ -46,14 +57,8 @@ public theorem signature
       (q.limits d.limits.rounds) e.signature)
     (r : Recorder) (hr : Recording d r) :
     d.game.SignatureBound r (budget d v plan q e) := by
-  suffices rest : Signatures.Residual d plan en q r e.signature from
-    Signatures.signature_of_residual env hSignature rest v
-  intro positive small a z cost mass
-  by_cases code : Signatures.Order.Compiled d plan q a z ∧
-      ∀ ω, d.law.support ω → Signatures.Cell d plan r q a z ω →
-        Signatures.Required d (Recorder.instrument Recorder.actual) q a ω
-  · exact code.1.covers env code.2
-  sorry
+  exact Signatures.transfer secret_agreement env.clock env.framing hr
+    (Signatures.signature_of_residual env hSignature (signing_work d plan en q e env) v)
 
 set_option warningAsError false in
 /-- Include omitted ordinary ServerHello bytes and retry re-encoding. The
@@ -69,9 +74,17 @@ public theorem transcript
     (r : Recorder) (hr : Recording d r)
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
-  suffices sims : Signatures.Residual d plan en q (Recorder.instrument Recorder.actual)
-      e.signature ∧ Origins.OtherOmissions d plan en q e from
-    Origins.transcript_cases env hGenerator hSignature hHash sims.1 sims.2 v hr hPKI
+  refine Origins.transcript_cases env hGenerator hSignature hHash
+    (signing_work d plan en q e env) ?_ v hr hPKI
+  intro a uncounted
+  have expensive : Generator.Dictionary.price q
+      (Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length > q.work ∨
+      e.hash * 256^32 <
+        ((Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length : Rat) := by
+    by_cases fit : Generator.Dictionary.price q
+        (Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length ≤ q.work
+    · exact .inr (Rat.not_le.mp (fun few => uncounted (Generator.Dictionary.sparse env fit few)))
+    · exact .inl (Nat.lt_of_not_ge fit)
   sorry
 
 set_option warningAsError false in
@@ -89,7 +102,7 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
-  refine Origins.session_strategies env hr ?_ hGenerator hHash hExchange hSchedule hFinished hRecord v
+  refine Origins.ShareCases.sessions env hr ?_ hGenerator hHash hExchange hSchedule hFinished hRecord v
   intro small a outsideList outsideDetector
   sorry
 

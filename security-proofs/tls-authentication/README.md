@@ -20,7 +20,7 @@ initial client connection and an atomic, single-use server model.
 [CA replay and its work limit](AUTHORIZATION.md) explains the checked circuit construction,
 the lower bound for enumerating delivered inputs and the remaining authorization case.
 
-[The four open reductions](REDUCTIONS.md) distinguish the checked program semantics from the remaining circuit and distribution proofs.
+[The recorder independence proof](TlsAuthentication/Foundations/RecordingIndependent.lean#L82) establishes the same measured risk for any two faithful recorders under the framing bound. [The four open reductions](REDUCTIONS.md) describe the new circuits, ideal exchange estimate and remaining work.
 
 ## Deployment witness
 
