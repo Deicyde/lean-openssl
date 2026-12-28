@@ -29,3 +29,5 @@ public import TlsAuthentication.Foundations.BodyReplay
 public import TlsAuthentication.Foundations.OmissionReduction
 public import TlsAuthentication.ReplayBounds
 public import TlsAuthentication.Foundations.BudgetEdge
+public import TlsAuthentication.Selective
+public import TlsAuthentication.Witness.NonceSecurity

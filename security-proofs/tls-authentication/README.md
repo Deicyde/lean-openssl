@@ -50,9 +50,19 @@ derives the original conclusion with explicit outstanding hypotheses. The
 default build. Its four `sorry` declarations are the remaining proof assignments.
 The headline corollaries in that file depend on those admissions.
 [The checked replay theorem](TlsAuthentication/ReplayBounds.lean) derives the
-same assurance from four explicit simulation constructions. Their existence
-and size bounds remain open. Check them with
-`lake build +TlsAuthentication.Conditional:olean`.
+same assurance from four explicit simulation constructions. The
+[selective proof](TlsAuthentication/Selective.lean#L44-L84) handles additional
+cases by counting or by constructing smaller players. Its remaining
+programs and their size bounds are open. The separate command
+`lake build +TlsAuthentication.Conditional:olean` reports the four admissions.
+
+[The one-slot nonce theorem](TlsAuthentication/Witness/NonceSecurity.lean#L96-L119)
+uses a fixed comparison list and one generator query across all network
+schedules. For at most 2³⁸ listed 32-byte values, the probability of any
+capture with a listed first ClientHello random is at most the list length
+divided by 2²⁵⁶ plus 2⁻⁶⁴. It assumes the example's generator security
+bound and separation of the service and issuer keys. The list must be
+chosen before the trial.
 
 ## Open proof targets
 

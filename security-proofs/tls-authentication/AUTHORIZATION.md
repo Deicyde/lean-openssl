@@ -32,3 +32,26 @@ For positive CA error with a nontrivial union bound, [`Residual`](TlsAuthenticat
 There is a checked reason to avoid enumerating all successful inputs. Under the environment, nonnegative prices, risk budget and raw delivery requirements, [some fixed advice has more than 2¹²⁷ distinct delivered inputs](TlsAuthentication/Foundations/ReplayMass.lean#L102). This already excludes failures and overruns. Even after projecting the wire positions, [one row per such input exceeds the 2⁵⁶ work limit](TlsAuthentication/Foundations/ReplayPrice.lean#L97) for this compiler. This lower bound concerns the delivery table. It says nothing about how many rows contain an unissued edge or how small a direct computation can be.
 
 [`security_of_residual`](TlsAuthentication/ReplayBounds.lean#L32-L51) composes this narrower obligation with the signature, transcript and session simulations. The original [four open statements](TlsAuthentication/Conditional.lean#L27-L87) retain their hypotheses and still depend on `sorryAx`. The checked package and the concrete relay example are built separately from that file.
+
+## Grouping samples by the certificate that works
+
+The [pooled construction](TlsAuthentication/Foundations/AuthoritySubset.lean#L64)
+lets one charged player cover unissued edges at different offsets. Each
+successful sample must have at least one candidate on its assigned list.
+The list and the positions used to select it are fixed for each network
+program and independent advice before the enrollment is drawn.
+
+At the example's work limit, [29 public input bits](TlsAuthentication/Foundations/AuthoritySubsetLists.lean#L133-L150)
+can select a list of up to 16,384 candidate certificates. A second sufficient condition lets
+[43 selected bits choose a single candidate](TlsAuthentication/Foundations/AuthoritySubsetWires.lean#L49)
+by enumerating the final 14 bits. There is no limit on the number of
+enrollment inputs in a class. A shared candidate must actually witness
+an edge for each sample it covers.
+
+[The mixed bound](TlsAuthentication/Foundations/AuthoritySubsetLists.lean#L155)
+also permits a list of exceptional full input encodings. If the largest
+candidate list has length n and there are m exceptions, it suffices that
+n · 2⁶⁴ + m ≤ 2⁷⁸ at the example's numerical advantages. This follows by
+charging a CA player per candidate position and using the enrollment mass
+bound on exceptions. The construction leaves open the existence of a
+suitable grouping for every network program.

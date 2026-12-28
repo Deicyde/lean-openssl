@@ -18,6 +18,34 @@ The exact delivery proof uses [all required RNG transitions](TlsAuthentication/W
 
 [The recording theorem](TlsAuthentication/Foundations/FullRecording.lean#L61-L75) covers every supported deployment satisfying the original clock and framing hypotheses. One fixed annotation follows the reference client through pauses, input, output, and resumed handshakes. At a successful connection it recovers the protocol trace, the contents of the records and the installed application secrets. [The certificate size bound](TlsAuthentication/Foundations/AnnotateLimit.lean) follows from the actual parser. The [annotation](TlsAuthentication/Foundations/Causal.lean) uses classical choice on a canonical copy of the consumed inputs. [Replay determinism](TlsAuthentication/Foundations/ReplayClient.lean) holds even if the two hosts disagree outside the measured grid.
 
+## A bound across all network schedules
+
+Fix a list of at most 2³⁸ strings of 32 bytes each before the experiment.
+In the one-slot example, assume that issuer and service public keys
+are distinct for each seed and that the stated generator game holds.
+[The checked bound](TlsAuthentication/Witness/NonceSecurity.lean#L96-L119) is
+
+> Pr[there exists a network program and a recorder with a capture whose first
+> ClientHello random is on the list] ≤ list length / 2²⁵⁶ + 2⁻⁶⁴.
+
+For a single prescribed value the bound is 2⁻²⁵⁶ + 2⁻⁶⁴. The probability
+is taken over the original deployment. There is no conditioning on acceptance.
+The proof is independent of the other seven games and the implementation.
+
+[Every recorded draw](TlsAuthentication/Witness/NonceSecurity.lean#L64-L85)
+agrees with the first draw after setup. On this site the draw consumes
+no new host bytes, so the [same request in part one](TlsAuthentication/Witness/FirstNonce.lean)
+works even when the actual first connect happens later. The auxiliary input
+always takes 15,885 bits. [One charged player](TlsAuthentication/Foundations/GeneratorMatch.lean)
+compares the success flag and the full response. On the ideal tape, a hit
+requires the independent uniform nonce to belong to the same list.
+[The game transfer](TlsAuthentication/Foundations/FirstNonceBound.lean#L27-L65)
+adds the generator advantage once.
+
+A mismatch between a client and a server could occur on many different
+nonces. The bound above only covers outcomes with a nonce on the fixed list.
+It does not establish that all mismatches have this form.
+
 ## What is left to prove
 
 [The unchanged completion predicate](TlsAuthentication/Contract.lean#L165-L175) requires an instance and assurance for **every** qualifying resource vector, set of bounds and relay for the same deployment and implementation. [The concrete specialization](TlsAuthentication/Witness/AllInputs.lean#L78) has this exact conclusion. Its arguments still require proofs.
@@ -29,9 +57,13 @@ The exact delivery proof uses [all required RNG transitions](TlsAuthentication/W
 | Component | Checked result | Missing construction |
 | --- | --- | --- |
 | CA authorization | [Path induction](TlsAuthentication/Foundations/PathLedger.lean) and [BER decoding](TlsAuthentication/Foundations/ReadAlias.lean) work without a canonical ledger. Given the body wires, [one zero-query player per offset](TlsAuthentication/Foundations/Extract.lean) uses at most 54 extra bits and no new gates. [Averaging](TlsAuthentication/Foundations/SampledAuthority.lean) and a union over 16,384 offsets charge the CA advantage and one overrun. | Supply a charged player for the [unissued certificate cases](AUTHORIZATION.md) left after the sparse circuit and enrollment mass tests. A full body replay also suffices. |
-| Signature | [The game sees only the credentials and in-range signing coins](TlsAuthentication/Foundations/QueryCongruence.lean). [Averaging](TlsAuthentication/Foundations/SampledSignature.lean) preserves the signing bound over independently fixed server ephemerals and host bytes. | Construct the adaptive query sequence, prove its log projections, and copy the exact key handle, message, scheme and signature. In the general model the service indexes coins by slot while the game consumes them in query order. |
-| Transcript | [The first completed offer uses the first public draw](TlsAuthentication/Foundations/AlignRandom.lean). [A signed omission gives distinct inputs to one digest](TlsAuthentication/Foundations/AlignOmission.lean), including on retry. [The metered case](TlsAuthentication/Foundations/OmissionReduction.lean#L66-L98) costs at most one generator plus one hash advantage given replay. | Implement the generator test and a one-query player whose three outputs agree with the simulated trace on the ideal tape. |
-| Session | [Duplicate server randoms and uniqueness](TlsAuthentication/Foundations/OriginsSession.lean) are accounted for. [The session reduction](TlsAuthentication/Foundations/SessionReduction.lean) derives the price from the original six relevant games and pointwise simulation requirements. | Build the joint experiment and costed players. Prove that the ideal generator case is covered by the two hash cases and the indexed channel cases, then verify the [exchange and schedule](TlsAuthentication/Foundations/SessionChannel.lean) and [record and Finished](TlsAuthentication/Foundations/SessionTerminal.lean) transitions. |
+| Signature | [Adaptive reads of distinct signing slots preserve the joint law](TlsAuthentication/Foundations/SignOrderAdaptive.lean#L169). [Log replay](TlsAuthentication/Foundations/SignatureTrace.lean#L108) derives oracle state and freshness from the actual log and copied payload. [Small cases](TlsAuthentication/Foundations/SignatureResidual.lean) are automatic. | Construct one charged player per remaining program and independent advice. Its queries and output must work across all relevant enrollments and coins. |
+| Transcript | [The actual generator path and both replies](TlsAuthentication/Foundations/GeneratorCapture.lean) are recovered. [Two hash charges](TlsAuthentication/Foundations/NonceCover.lean) can each cover a list of exceptions or an eligible hash player. | Supply the [same tester](TlsAuthentication/Foundations/OmissionPrograms.lean#L57) on both sides. Cover all ideal positives after fixing the sample and suffix. |
+| Session | [The product law](TlsAuthentication/Foundations/SessionProduct.lean) supplies independent challenges. [The integrity player](TlsAuthentication/Foundations/SessionBridgeSwap.lean) is compiled from the privacy player at equal cost on compatible queries. [TLS record and Finished checks](TlsAuthentication/Foundations/SessionBridge.lean) suffice with fresh copied outputs. | For each [remaining program](TlsAuthentication/Foundations/SelectiveSession.lean#L86), construct the tester and cover its ideal positives by the hash or channel branches. Prove the exchange, schedule, privacy and Finished transitions and costs. |
+
+[The selective composition](TlsAuthentication/Selective.lean#L44-L84) proves the original
+assurance from these smaller constructions. The earlier replay assumptions
+imply these requirements. Both approaches leave program construction open.
 
 The [size assumptions](TlsAuthentication/Foundations/Resources.lean#L118-L185) bound individual algorithms and inputs. The [budget lemma](TlsAuthentication/Foundations/BudgetEdge.lean) proves that the authorization and signature hypotheses permit exactly the simulation floor with no additional reserve. It does not prove a lower bound on the size of an optimized replay. The [four open statements](TlsAuthentication/Conditional.lean#L27-L87) have their original hypotheses.
 

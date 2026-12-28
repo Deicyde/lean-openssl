@@ -1,6 +1,6 @@
 module
 
-public import TlsAuthentication.ReplayBounds
+public import TlsAuthentication.Selective
 
 /-!
 # Open reductions for the calibrated first-connect theorem
@@ -43,8 +43,9 @@ public theorem signature
       (q.limits d.limits.rounds) e.signature)
     (r : Recorder) (hr : Recording d r) :
     d.game.SignatureBound r (budget d v plan q e) := by
-  suffices sim : Signatures.SampledSimulation d plan q r from
-    Signatures.sampled_signature_bound (e := e) env.registry env.coins sim hSignature v
+  suffices rest : Signatures.Residual d plan en q r e.signature from
+    Signatures.signature_of_residual env hSignature rest v
+  intro positive small a z cost mass
   sorry
 
 set_option warningAsError false in
@@ -61,9 +62,9 @@ public theorem transcript
     (r : Recorder) (hr : Recording d r)
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
-  suffices sims : Signatures.SampledSimulation d plan q r ∧
-      Origins.OmissionCircuits d plan en q r from
-    Origins.transcript_of_circuits env hErrors hGenerator hSignature hHash sims.1 sims.2 v hPKI
+  suffices sims : Signatures.Residual d plan en q (Recorder.instrument Recorder.actual)
+      e.signature ∧ Origins.OmissionPrograms d plan en q e.hash from
+    Origins.transcript_of_programs env hGenerator hSignature hHash sims.1 sims.2 v hr hPKI
   sorry
 
 set_option warningAsError false in
@@ -81,9 +82,9 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
-  suffices sim : Origins.SessionCircuits d plan en q r from
-    Origins.session_of_circuits (e := e) env sim hGenerator hHash hExchange hSchedule
-      hFinished hRecord v
+  suffices rest : Origins.SessionRest d plan en q r e from
+    Origins.session_of_rest env rest hGenerator hHash hExchange hSchedule hFinished hRecord v
+  intro small a outsideList
   sorry
 
 private theorem pending : Remaining d plan en v q e :=
