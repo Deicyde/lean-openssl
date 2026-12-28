@@ -46,6 +46,8 @@ A mismatch between a client and a server could occur on many different
 nonces. The bound above only covers outcomes with a nonce on the fixed list.
 It does not establish that all mismatches have this form.
 
+[The general first-draw result](REDUCTIONS.md#transcript-binding) also covers deployments whose first public draw consumes host bytes. It fixes the network program before measuring probability and allows the position of its first connect to vary across samples.
+
 ## What is left to prove
 
 [The unchanged completion predicate](TlsAuthentication/Contract.lean#L165-L175) requires an instance and assurance for **every** qualifying resource vector, set of bounds and relay for the same deployment and implementation. [The concrete specialization](TlsAuthentication/Witness/AllInputs.lean#L78) has this exact conclusion. Its arguments still require proofs.
@@ -65,7 +67,7 @@ It does not establish that all mismatches have this form.
 assurance from these smaller constructions. The earlier replay assumptions
 imply these requirements. Both approaches leave program construction open.
 
-The [size assumptions](TlsAuthentication/Foundations/Resources.lean#L118-L185) bound individual algorithms and inputs. The [budget lemma](TlsAuthentication/Foundations/BudgetEdge.lean) proves that the authorization and signature hypotheses permit exactly the simulation floor with no additional reserve. It does not prove a lower bound on the size of an optimized replay. The [four open statements](TlsAuthentication/Conditional.lean#L27-L87) have their original hypotheses.
+The [size assumptions](TlsAuthentication/Foundations/Resources.lean#L118-L185) bound individual algorithms and inputs. The [budget lemma](TlsAuthentication/Foundations/BudgetEdge.lean) proves that the authorization and signature hypotheses permit exactly the simulation floor with no additional reserve. It does not prove a lower bound on the size of an optimized replay. The [four open statements](TlsAuthentication/Conditional.lean#L28-L94) have their original hypotheses.
 
 At the illustrative calibration, [assurance_of_work](TlsAuthentication/Witness/FirstConnect.lean#L59-L75) gives risk at most 2⁻³² per eligible program and a lower bound of **1 − 2⁻²⁵⁶ − total risk budget** on covered, agreeing delivery. Both conclusions require the outstanding inputs above. The unconditioned raw delivery result requires none of those games or reductions.
 

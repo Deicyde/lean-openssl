@@ -31,3 +31,6 @@ public import TlsAuthentication.ReplayBounds
 public import TlsAuthentication.Foundations.BudgetEdge
 public import TlsAuthentication.Selective
 public import TlsAuthentication.Witness.NonceSecurity
+public import TlsAuthentication.Foundations.CompiledPolicy
+public import TlsAuthentication.Foundations.DrawCapacity
+public import TlsAuthentication.CircuitComposition

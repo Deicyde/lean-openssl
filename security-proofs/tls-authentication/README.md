@@ -20,6 +20,8 @@ initial client connection and an atomic, single-use server model.
 [CA replay and its work limit](AUTHORIZATION.md) explains the checked circuit construction,
 the lower bound for enumerating delivered inputs and the remaining authorization case.
 
+[The four open reductions](REDUCTIONS.md) distinguish the checked program semantics from the remaining circuit and distribution proofs.
+
 ## Deployment witness
 
 [The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519

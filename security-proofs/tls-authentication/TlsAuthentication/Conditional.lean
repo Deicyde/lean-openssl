@@ -1,6 +1,7 @@
 module
 
 public import TlsAuthentication.Selective
+public import TlsAuthentication.Foundations.CompiledPolicy
 
 /-!
 # Open reductions for the calibrated first-connect theorem
@@ -32,6 +33,8 @@ public theorem authorization
   suffices pending : Authority.Residual d plan en q e.authority from
     Authority.authorization_of_residual env hCA hErrors pending v r hr
   intro positive nontrivial a z i hi cost mass
+  by_cases code : Authority.Stream.Compiled d plan en q a z i
+  · exact code.covers env
   sorry
 
 set_option warningAsError false in
@@ -46,6 +49,10 @@ public theorem signature
   suffices rest : Signatures.Residual d plan en q r e.signature from
     Signatures.signature_of_residual env hSignature rest v
   intro positive small a z cost mass
+  by_cases code : Signatures.Order.Compiled d plan q a z ∧
+      ∀ ω, d.law.support ω → Signatures.Cell d plan r q a z ω →
+        Signatures.Required d (Recorder.instrument Recorder.actual) q a ω
+  · exact code.1.covers env code.2
   sorry
 
 set_option warningAsError false in
@@ -63,8 +70,8 @@ public theorem transcript
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
   suffices sims : Signatures.Residual d plan en q (Recorder.instrument Recorder.actual)
-      e.signature ∧ Origins.OmissionPrograms d plan en q e.hash from
-    Origins.transcript_of_programs env hGenerator hSignature hHash sims.1 sims.2 v hr hPKI
+      e.signature ∧ Origins.OtherOmissions d plan en q e from
+    Origins.transcript_cases env hGenerator hSignature hHash sims.1 sims.2 v hr hPKI
   sorry
 
 set_option warningAsError false in
@@ -82,9 +89,8 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
-  suffices rest : Origins.SessionRest d plan en q r e from
-    Origins.session_of_rest env rest hGenerator hHash hExchange hSchedule hFinished hRecord v
-  intro small a outsideList
+  refine Origins.session_strategies env hr ?_ hGenerator hHash hExchange hSchedule hFinished hRecord v
+  intro small a outsideList outsideDetector
   sorry
 
 private theorem pending : Remaining d plan en v q e :=
