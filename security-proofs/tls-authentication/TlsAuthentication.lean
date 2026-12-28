@@ -35,3 +35,5 @@ public import TlsAuthentication.Foundations.CompiledPolicy
 public import TlsAuthentication.Foundations.DrawCapacity
 public import TlsAuthentication.CircuitComposition
 public import TlsAuthentication.Synthesis
+public import TlsAuthentication.CalibratedCases
+public import TlsAuthentication.Witness.WindowSecurity

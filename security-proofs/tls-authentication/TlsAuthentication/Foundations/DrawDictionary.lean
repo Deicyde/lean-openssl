@@ -30,8 +30,8 @@ variable {Ω S : Type} {d : Deployment Ω S} {plan : ServicePlan S}
   let count := stride (width q) * n + stride n * 1
   1194 + addressCost (2*count) (count + width q + 2)
 
-public theorem eligible (cost : Adequate d plan en q) {xs : List Bits}
-    (fits : price q xs.length ≤ q.work) : Oracle.Eligible q.generator (detector (final q xs)) := by
+public theorem priced (cost : Adequate d plan en q) (xs : List Bits) :
+    Oracle.Eligible ⟨price q xs.length,q.draws,q.draws⟩ (detector (final q xs)) := by
   let code := network (width q) (rows xs) 0 1
   let count := stride (width q) * xs.length + stride xs.length * 1
   have len : code.length = count := by rw [network_length,rows,List.length_map]
@@ -54,12 +54,15 @@ public theorem eligible (cost : Adequate d plan en q) {xs : List Bits}
   constructor
   · exact Nat.le_trans (by decide : 1 ≤ 4096) cost.draws
   · change (Oracle.CopyMove.instruction 1 (Probe.request 1)).size + 0 +
-      (final q xs).size ≤ q.work
-    refine Nat.le_trans ?_ fits
+      (final q xs).size ≤ price q xs.length
     simp only [final,Oracle.Instruction.size,Circuit.Round.size,zeros,empty,List.flatMap_nil,price]
     simp only [Oracle.Instruction.size,Circuit.Round.size] at query
     unfold code count at paid
     omega
+
+public theorem eligible (cost : Adequate d plan en q) {xs : List Bits}
+    (fits : price q xs.length ≤ q.work) : Oracle.Eligible q.generator (detector (final q xs)) := by
+  exact ⟨(priced cost xs).1,Nat.le_trans (priced cost xs).2 fits⟩
 
 public theorem accept {xs : List Bits} (input : Bits) :
     Oracle.guess (Oracle.eval (final q xs) input) ↔

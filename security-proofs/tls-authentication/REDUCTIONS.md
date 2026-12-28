@@ -1,10 +1,26 @@
 # Where the four authentication proofs stand
 
-**All four universal statements are still open.** Their types in [Conditional.lean](TlsAuthentication/Conditional.lean#L28-L107) are unchanged. There are four admissions. The private `signing_work` construction is shared by signature and transcript binding. The default package checks the deductions below independently of that module. The final theorem in the open module depends on `sorryAx`.
+**All four universal statements are still open.** Their types in [Conditional.lean](TlsAuthentication/Conditional.lean#L28-L111) are unchanged. There are four admissions. The private `signing_work` construction is shared by signature and transcript binding. The default package checks the deductions below independently of that module. The final theorem in the open module depends on `sorryAx`.
 
 The distinction that matters is who chooses the program and when. A proof can examine a completed run to identify a certificate, a signature, or two different transcripts. A primitive security bound applies to a single eligible program fixed before the challenged sample is drawn. That program sees only its game's inputs and prior replies. Its instructions must fit the [original work and round limits](TlsAuthentication/Foundations/Oracle.lean#L30-L53). Independent advice can be fixed only as allowed by the sampling proof.
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
+
+## What follows from the original hypotheses
+
+[`security_or_exception`](TlsAuthentication/Operational.lean#L100) takes the original environment and primitive games. Either every faithful recorder gives the original security conclusion, or a single eligible network program satisfies at least one of the [four exception predicates](TlsAuthentication/Operational.lean#L24-L36). [The instance theorem](TlsAuthentication/Operational.lean#L110) gives the corresponding alternative for the full assurance, including the relay witness. [The completion theorem](TlsAuthentication/Operational.lean#L120) retains the original realizability requirement.
+
+These are implications in one direction. A failure of the original conclusion would require an exception. An exception can also reflect slack in a reduction, so observing one would not establish a TLS failure. None has been exhibited.
+
+At [the illustrative calibration](TlsAuthentication/Calibration.lean#L16-L20), [`remaining_of_local`](TlsAuthentication/CalibratedCases.lean#L111) proves all six fields of `Remaining` from a [structural condition on every network program](TlsAuthentication/CalibratedCases.lean#L26-L46). Each field retains its own original game hypotheses. [`assurance_of_local`](TlsAuthentication/CalibratedCases.lean#L128) applies this to an instance at those parameters. The structural condition is an extra premise of these two lemmas. Neither the original contract nor the primitive games have acquired that premise.
+
+| Reduction | Cases discharged by the structural condition |
+| --- | --- |
+| Authorization | For each fixed independent tape and certificate offset, at most 2⁶⁴ public encodings occur, or the individual output bytes have dependencies that fit the work limit. |
+| Signature | For each fixed independent tape, at most 2⁶⁴ public encodings occur, or one public bit determines the final action on the relevant inputs. |
+| Transcript and session, separately | The supported event uses few enough service tapes or tape and enrollment pairs, or a fixed input width and one 13-byte interval suffice for the nonce test below. |
+
+The last two counts concern only positive-weight samples of the specified event, after excluding overruns. For a service tape of N bytes, [the two general bounds](TlsAuthentication/Foundations/ServiceMassCalibration.lean) charge the number of distinct tapes divided by 256ᴺ or the number of distinct pairs divided by 256ᴺ × 2¹²⁸. They use independent enrollment and service coins. At the calibration, a remaining signed omission or divergence would require **more than 2⁷⁰⁴ distinct service tapes and 2⁸³² tape and enrollment pairs** even for N = 96. Uniform sampling permits that much support. These lower bounds alone cannot exclude an event.
 
 ## What a change of recorder can affect
 
@@ -27,11 +43,15 @@ The distinction that matters is who chooses the program and when. A proof can ex
 
 The function selecting a schedule uses classical choice. No work bound follows from its existence. For the remaining inputs the [earlier sparse-table and probability tests](TlsAuthentication/Foundations/ReplayResidual.lean#L45-L58) are both insufficient, and the new proof still needs an eligible implementation or a different reduction.
 
+[The exact CA reduction](TlsAuthentication/Foundations/CaExcess.lean) shows that the *same* program must evade every affordable family of candidates and have an offset and independent tape with excessive enrollment mass. Candidates can come from [the CA input](TlsAuthentication/Foundations/CaExactVisible.lean), [a network round with fixed preceding replies](TlsAuthentication/Foundations/CaExactNetwork.lean), or [intermediate registers in such a round](TlsAuthentication/Foundations/CaExactRegisters.lean). The proof still needs coverage or a bound on the fraction those candidates miss when earlier replies vary.
+
 ## Signatures
 
 [The adaptive order proof](TlsAuthentication/Foundations/SignGeneralSchedule.lean#L106) treats the slot tape as sampled before the game. The next slot can depend on prior uses. [The dialogue proof](TlsAuthentication/Foundations/SignGeneralDialogue.lean) accounts for failures, disclosure, stopping and padding. [`policy_eq` and `policy_final`](TlsAuthentication/Foundations/SignGeneralPolicy.lean#L58) establish one function of the round and observable wires at fixed independent advice. It produces the required next request and final payload for the actual recorder.
 
 [`program`](TlsAuthentication/Foundations/SignSynthesis.lean#L41) constructs the entire adaptive signing player for an attacker and independent advice. It uses a literal for a constant round and a table on the distinct reachable inputs otherwise. The [work estimate](TlsAuthentication/Foundations/SignSynthesis.lean#L20) sums every instruction, including the final output. [Recorder independence](TlsAuthentication/Foundations/SignedAgreementAll.lean#L113) covers even the nonbinding histories needed for transcript binding. The remaining question is whether the player fits the original work allowance on the hard cases, or whether a cheaper construction suffices.
+
+[A separate zero-query player](TlsAuthentication/Foundations/SignExactSelector.lean) uses one public input bit to choose between valid terminal answers. It permits arbitrarily many enrollment inputs. If the estimate still fails, [one fixed advice value](TlsAuthentication/Foundations/SignExact.lean) must have excess probability over the independently sampled enrollment and signing tapes. At calibration this requires over 2⁶⁴ public inputs. A lookup allocating a row for each distinct observed input cannot fit 2⁵⁶ work in that case. The [size result](TlsAuthentication/Foundations/SignExactCost.lean) only applies to that representation.
 
 ## Transcript binding
 
@@ -47,6 +67,10 @@ This requires constant auxiliary input width and a listed comparison circuit wit
 
 [A second detector](TlsAuthentication/Foundations/DrawDictionaryFlight.lean#L70) uses the complete auxiliary input and public nonce as its table key. Their lengths can vary between samples. Self-delimitation lets Lean recover the service tape and nonce and excludes failed draws. The [sparse case](TlsAuthentication/Foundations/DrawDictionaryCost.lean#L43) requires the table to fit and its distinct row count to be at most the hash error times 2²⁵⁶. With the full example endpoint width, the estimate fits 11 rows and exceeds the work limit at 12. This is a limit of that estimate. No general bound on the number of relevant rows has been established.
 
+The [constructed pair of programs](TlsAuthentication/Foundations/TranscriptObserved.lean) covers every observed signed omission, including retry. [The two probability comparisons](TlsAuthentication/Foundations/TranscriptTransfer.lean) hold at their calculated sizes. If both sizes fit, one generator charge and one hash charge suffice. [The approximate form](TlsAuthentication/Foundations/TranscriptExcess.lean#L30) permits real hits missed by the tester and ideal positive tests missed by the hash player. Their combined probability can consume the second hash charge. An outstanding case would exceed that allowance for every eligible pair.
+
+[The interval detector](TlsAuthentication/Foundations/DrawWindow.lean) reads the success bit and part of the first nonce. With a fixed auxiliary width at calibration, [any one of the twenty 13-byte intervals](TlsAuthentication/Foundations/DrawWindowCount.lean) with at most 2⁴⁰ distinct observed values suffices. The full set of matching nonces can be much larger. [At the example site](TlsAuthentication/Witness/WindowSecurity.lean), a fixed list of this size has probability at most 2⁻⁶³ of matching a capture by *any* network program and recorder. Those existential quantifiers are inside the probability. This last statement assumes generator security and key separation alone.
+
 ## Session agreement
 
 [`session_game_cases`](TlsAuthentication/Foundations/SessionGeneralExchange.lean#L129) classifies every captured divergence using the actual signing slot and the client's checked execution. At least one of the following holds.
@@ -58,6 +82,8 @@ This requires constant auxiliary input width and a listed comparison circuit wit
 [`session_event_bound`](TlsAuthentication/Foundations/SessionGeneralExchange.lean#L156) bounds the original event by the probability of these cases plus the original slot-collision term. [The session proof](TlsAuthentication/Foundations/CompiledPolicy.lean#L93) also pays for the first-nonce cases above. On the independent replacement tape, [`product_bound`](TlsAuthentication/Foundations/ShareCasesNegotiated.lean#L121) now bounds negotiated exchange mismatches by **2 × slots × (shares + 1) × failure**, where failure is the failure component of the original exchange assumption. Each possible share starts after the two public draws and a prefix of the configured shares. The extra position allows a new share on retry. A union over those positions, two supported groups and all service slots permits adaptive selection.
 
 [`Switch.bound`](TlsAuthentication/Foundations/ShareCasesSwitch.lean#L32) spends that failure term once and retains the distinguishing term for the channel games. It requires a single eligible generator tester that covers real divergence and [simulations for ideal hits outside the mismatch event](TlsAuthentication/Foundations/ShareCasesChannels.lean). The remaining work is to construct this tester and the hash, extraction, schedule, Finished and record transitions within the existing budgets. The ideal-tape estimate by itself says nothing about the probability of a mismatch with the real generator.
+
+[The selected exchange](TlsAuthentication/Foundations/ShareExactSelected.lean) identifies the exact client and server entries and the session secret on non-mismatched negotiations. [The challenge](TlsAuthentication/Foundations/ShareExactChallenge.lean) preserves the complementary observations while resampling the selected bytes. [The successful-case comparison](TlsAuthentication/Foundations/ShareExactSwitch.lean) cancels common failure mass and [the schedule proof](TlsAuthentication/Foundations/ShareExactSchedule.lean) aligns its input key. [The exceptional event](TlsAuthentication/Foundations/ServiceMassSession.lean) must escape both these channel strategies and the direct nonce tests for one fixed attacker.
 
 ## A limit of direct replay
 
@@ -82,6 +108,9 @@ open TlsAuthentication
 #print axioms Foundations.Origins.ShareCases.Switch.bound
 #print axioms Conditional.remaining_of_synthesis
 #print axioms Conditional.complete_of_compilers
+#print axioms Conditional.assurance_or_exception
+#print axioms Calibration.remaining_of_local
+#print axioms Witness.Site.Example.seen_thirteen
 #print axioms Conditional.axiom_tls_server_authentication
 ```
 

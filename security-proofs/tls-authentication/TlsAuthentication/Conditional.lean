@@ -1,6 +1,6 @@
 module
 
-public import TlsAuthentication.Synthesis
+public import TlsAuthentication.Operational
 
 /-!
 # Open reductions for the calibrated first-connect theorem
@@ -30,19 +30,23 @@ public theorem authorization
     (hCA : AuthorityIntegrity d.game en.book (q.limits 0) e.authority)
     (hErrors : e.Nonnegative) (r : Recorder) (hr : Recording d r) :
     d.game.AuthorizationBound r (budget d v plan q e) := by
-  suffices pending : Authority.Residual d plan en q e.authority from
-    Authority.authorization_of_residual env hCA hErrors pending v r hr
-  intro positive nontrivial a z i hi cost mass
-  by_cases localBytes : Authority.Columns.Feasible d plan en q a z i
-  · exact (localBytes.compiled env).covers env
-  by_cases code : Authority.Stream.Compiled d plan en q a z i
-  · exact code.covers env
+  rcases Authority.Exact.authorization_or_excess env hCA hErrors v hr with
+    ok | ⟨a,z,i,excess⟩
+  · exact ok
+  obtain ⟨expensive,nonlocalBytes,noCode⟩ := excess.cost env
+  have misses := excess.missed
   sorry
 
 set_option warningAsError false in
 private theorem signing_work (env : Environment d plan en q) :
     Signatures.Residual d plan en q (Recorder.instrument Recorder.actual) e.signature := by
   intro positive small a z cost mass
+  by_cases split : ∃ i, i < q.endpoint ∧
+      Signatures.Order.Switch.Split d plan q (Recorder.instrument Recorder.actual) a z i
+  · obtain ⟨_,hi,pair⟩ := split
+    exact Signatures.Order.Switch.covers env.cost hi pair
+  by_cases literal : Signatures.Order.Synthesis.ConstantAt d plan q a z a.val.length
+  · exact Signatures.Order.Synthesis.literal_covers env literal
   by_cases fits : Signatures.Order.Synthesis.work d plan q a z ≤ q.work
   · exact Signatures.Order.Synthesis.covers env fits
   by_cases code : Signatures.Order.Compiled d plan q a z
@@ -74,17 +78,13 @@ public theorem transcript
     (r : Recorder) (hr : Recording d r)
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
-  refine Origins.transcript_cases env hGenerator hSignature hHash
-    (signing_work d plan en q e env) ?_ v hr hPKI
-  intro a uncounted
-  have expensive : Generator.Dictionary.price q
-      (Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length > q.work ∨
-      e.hash * 256^32 <
-        ((Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length : Rat) := by
-    by_cases fit : Generator.Dictionary.price q
-        (Generator.Dictionary.inputs d plan en q a Origins.SignedOmission).length ≤ q.work
-    · exact .inr (Rat.not_le.mp (fun few => uncounted (Generator.Dictionary.sparse env fit few)))
-    · exact .inl (Nat.lt_of_not_ge fit)
+  have paid := Signatures.required_bound env hSignature (signing_work d plan en q e env)
+  rcases Origins.TranscriptReplay.omission_or_excess (e := e) env hGenerator hHash with
+    older | ⟨a,excess⟩
+  · exact transcript_of_required env hPKI hr paid older
+  have expensive := excess.charges
+  have misses := excess.errors
+  have uncounted := excess.outside
   sorry
 
 set_option warningAsError false in
@@ -102,8 +102,12 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
-  refine Origins.ShareCases.sessions env hr ?_ hGenerator hHash hExchange hSchedule hFinished hRecord v
-  intro small a outsideList outsideDetector
+  rcases ServiceMass.session_or_excess env hErrors hGenerator hHash hExchange hSchedule
+    hFinished hRecord v hr with ok | ⟨a,excess⟩
+  · exact ok
+  have mass := excess.underMeter
+  have noDetector := excess.outsideDetector
+  have noSwitch := excess.noSwitch
   sorry
 
 private theorem pending : Remaining d plan en v q e :=

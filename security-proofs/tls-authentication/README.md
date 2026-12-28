@@ -48,6 +48,16 @@ requires an actual instance for the specified sampler, service and implementatio
 derives the original conclusion with explicit outstanding hypotheses. The
 [calibration](TlsAuthentication/Calibration.lean) checks the numerical arithmetic.
 
+[The checked alternative](TlsAuthentication/Operational.lean#L110) derives the original
+assurance or isolates one network program with a quantitative exception.
+At the example parameters, [a sufficient structural condition](TlsAuthentication/CalibratedCases.lean#L39)
+uses counts and input dependencies to derive all four bounds. The proof
+does not establish that condition for all programs. [The nonce interval
+theorem](TlsAuthentication/Witness/WindowSecurity.lean) bounds the probability
+of any capture matching a prespecified list of up to 2⁴⁰ values at one
+13-byte position by 2⁻⁶³ under the example's generator and key separation
+hypotheses.
+
 [Conditional.lean](TlsAuthentication/Conditional.lean) is deliberately outside the
 default build. Its four `sorry` declarations are the remaining proof assignments.
 The headline corollaries in that file depend on those admissions.
