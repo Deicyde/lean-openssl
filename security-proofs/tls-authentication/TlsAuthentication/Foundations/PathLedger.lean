@@ -1,6 +1,7 @@
 module
 
 public import TlsAuthentication.Foundations.PathSource
+public import TlsAuthentication.Foundations.ReadAlias
 public import TlsAuthentication.Foundations.PathIndex
 public import TlsAuthentication.Foundations.PathChecks
 import CertChainTheorems
@@ -45,7 +46,7 @@ private def Known (ca : Authority) (c : Certificate) : Prop :=
 variable {Ω S A : Type} {g : Game Ω S A} {books : Ω → Authority} {ω : Ω}
 
 private theorem backwards (trust : TrustPolicy g books) (support : g.law.support ω)
-    (canonical : (books ω).Canonical) {body : Bytes}
+    {body : Bytes}
     (safe : ∀ raw, AtOffset body raw → ¬ (books ω).Forgery raw)
     {now : Spec.Calendar.DateTime} {c : Certificate} {cs : List Certificate}
     (terminal : ∃ a ∈ (books ω).roots.filterMap Spec.X509.decode, (c :: cs).getLast? = some a)
@@ -87,7 +88,7 @@ private theorem backwards (trust : TrustPolicy g books) (support : g.law.support
       exact edge
     by_cases old : (books ω).Signed key c.tbsOctets
     · obtain ⟨op, hop, _, copy, _, _, hcopy, same⟩ := old
-      exact ⟨op, hop, copy, hcopy, tbs_eq (canonical op hop copy hcopy) dec same⟩
+      exact ⟨op, hop, copy, hcopy, tbs_eq_of_decode hcopy dec same⟩
     · exact (safe raw inside ⟨e.child, reg, signed, key, c, parsed, hk, dec,
         alg, accept, old⟩).elim
 
@@ -95,7 +96,6 @@ private theorem backwards (trust : TrustPolicy g books) (support : g.law.support
 presuppose an efficient algorithm for finding the unissued certificate. -/
 public theorem authorized_or_forgery
     (trust : TrustPolicy g books) (support : g.law.support ω)
-    (canonical : (books ω).Canonical)
     {s : Spec.TlsConn.Session} {msg : Spec.Tlsext.Handshake} {key : Key} {xs ys : Trace}
     (ok : CertificateAccepted (g.publicInput ω).cfg (g.publicInput ω).epoch s msg key xs ys) :
     (g.publicInput ω).Allows (g.publicInput ω).cfg.host key ∨
@@ -115,7 +115,7 @@ public theorem authorized_or_forgery
     | cons y ys => exact (checks leaf y (.head _)).2.1
   obtain ⟨roots, _, _, issued⟩ := trust ω support
   rw [roots] at terminal
-  have known := backwards trust support canonical
+  have known := backwards trust support
     (body := msg.body.items) (fun raw hr hf => safe ⟨raw, hr, hf⟩)
     terminal eligible (fun x hx => (path_source built x hx).imp
       (by rw [roots]; exact id) (by

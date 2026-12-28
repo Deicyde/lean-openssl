@@ -1,6 +1,6 @@
 # First-connect server authentication
 
-The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has five admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
+The [checked contract](TlsAuthentication/Contract.lean) proves how to assemble the claim. The [open module](TlsAuthentication/Conditional.lean) has four admitted proofs. A concrete instance for the target deployment remains outstanding. Neither the admissions nor an assertion of deployment existence are imported by the default package.
 
 The [deployment construction](WITNESS.md) proves that one candidate enrollment rule is inconsistent with the trust policy, gives a conditional alternative and identifies security bounds required of every possible witness.
 
@@ -68,13 +68,14 @@ B = 32768 CA + 2 signature + 2 generator + 4 hash
 
 ## Remaining proofs
 
-The [checked deductions](TlsAuthentication/Contract.lean#L141-L186) use the six fields of [Remaining](TlsAuthentication/Contract.lean#L83-L124). [Server provenance is proved](TlsAuthentication/Provenance.lean). Five general assignments in [Conditional.lean](TlsAuthentication/Conditional.lean) remain admitted. [The checked site-specific proof](FIRST-CONNECT.md) spells out narrower obligations sufficient for the original conclusion.
+The [checked deductions](TlsAuthentication/Contract.lean#L141-L186) use the six fields of [Remaining](TlsAuthentication/Contract.lean#L83-L124). [Server provenance](TlsAuthentication/Provenance.lean) and [client recording](TlsAuthentication/Foundations/FullRecording.lean#L60-L74) are proved. The four original statements in [Conditional.lean](TlsAuthentication/Conditional.lean#L27-L86) remain admitted. The checked [replay theorem](TlsAuthentication/ReplayBounds.lean) shows how to discharge their quantitative conclusions for the actual recorder. Its four construction requirements have no advantage parameter.
 
-1. **Recording.** Establish the local [connect-loop invariant](TlsAuthentication/Foundations/CaptureProof.lean) that tracks draws, states, record boundaries and stream contents. The successful pure protocol trace already determines the wire and checked flight.
-2. **Authorization.** For a canonical issuer ledger, [path induction and a one-offset union bound](TlsAuthentication/Foundations/PathBound.lean) leave a circuit construction, including the body limit. The general theorem would also need to handle arbitrary permitted ledgers.
-3. **Signature.** Build the [adaptive signing and disclosure simulation](TlsAuthentication/Foundations/SignatureBound.lean). The tag and verifier arguments are checked for all captured schemes.
-4. **Transcript.** [The exceptional capture](TlsAuthentication/Foundations/CaptureBinding.lean#L200) has the reserved random in the final ServerHello. [The remaining estimate](TlsAuthentication/Foundations/TranscriptBound.lean) concerns an authorized, previously signed input outside the meter exception.
-5. **Session.** [The duplicate-random term and peer uniqueness](TlsAuthentication/Foundations/OriginsSession.lean) have checked proofs. Bound disagreement of the signed messages and key-exchange inputs, including replay, changed signatures and verification attempts.
+1. **Authorization** requires a bounded [replay of the certificate body](TlsAuthentication/Foundations/BodyReplay.lean) for each program and fixed service and host tape. The [field extractor](TlsAuthentication/Foundations/Extract.lean) and [CA probability calculation](TlsAuthentication/Foundations/SampledAuthority.lean) are proved for every permitted ledger.
+2. **Signature authentication** requires an [adaptive signing and disclosure simulation](TlsAuthentication/Foundations/SampledSignature.lean). The player may fix the ephemerals and host bytes. The [joint independence proof](TlsAuthentication/Foundations/IndepSign.lean) keeps the signing tapes and enrollment seed in the game.
+3. **Transcript binding** requires a generator test and a one-query hash player with the [specified correspondence](TlsAuthentication/Foundations/OmissionReduction.lean). Given them, the metered omission case costs at most one generator and one hash advantage.
+4. **Session agreement** requires a [joint sampling and simulation proof](TlsAuthentication/Foundations/SessionReduction.lean). The simulator must cover divergence with a real generator test, account for the ideal test with the indexed cases, and link each pair of adjacent games on supported samples. The [channel](TlsAuthentication/Foundations/SessionChannel.lean), [terminal](TlsAuthentication/Foundations/SessionTerminal.lean) and [union](TlsAuthentication/Foundations/SessionUnion.lean) calculations use the existing games.
+
+The checked route is sufficient. An alternative proof of any original statement may avoid that route. In particular, the four constructions must still be derived under the original work limit. [The boundary case](TlsAuthentication/Foundations/BudgetEdge.lean) keeps the same deployment and the same CA and signature bounds at exactly the simulation floor. A proof that bills the entire floor and adds an extra bit cannot work uniformly. This does not rule out more efficient circuits.
 
 The generic [assembly proof](TlsAuthentication/Assembly.lean#L207) and [deployment composition](TlsAuthentication/Assembly.lean#L245) are complete. They do not validate the proposed reduction constants by themselves.
 
@@ -88,13 +89,16 @@ lake env leanchecker --fresh --verbose TlsAuthentication
 lake build +TlsAuthentication.Conditional:olean
 ```
 
-The default [regression checks](TlsAuthentication/Checks.lean) reject imports of the open module and unexpected dependencies in checked theorems. The separate build currently emits five admission warnings. Compare the checked and open layers in Lean.
+The default [regression checks](TlsAuthentication/Checks.lean) reject imports of the open module and unexpected dependencies in checked theorems. The separate build currently emits four admission warnings. Compare the checked and open layers in Lean.
 
 ```lean
 import TlsAuthentication
 import TlsAuthentication.Conditional
 open TlsAuthentication TlsAuthentication.Conditional
 #print axioms compose
+#print axioms recording
+#print axioms security_of_replays
+#print axioms complete_of_replays
 #print axioms full_from_six
 #print axioms complete_of_proofs
 #print axioms Instance.connect

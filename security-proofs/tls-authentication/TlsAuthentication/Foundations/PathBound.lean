@@ -23,7 +23,7 @@ variable {Ω S A : Type} {g : Game Ω S A} {books : Ω → Authority}
 /-- The validation time follows from this capture's actual clock read.
 No hypothesis about completeness or uniqueness of recording is needed. -/
 public theorem captured_forgery (trust : TrustPolicy g books) (clock : g.Clock)
-    (hw : g.law.support ω) (canonical : (books ω).Canonical)
+    (hw : g.law.support ω)
     (cap : Captured r g.address (g.sample a ω) view last t b w)
     (denied : ¬ (g.publicInput ω).Allows (g.publicInput ω).cfg.host w.key) :
     ∃ raw, AtOffset w.certificate.body.items raw ∧ (books ω).Forgery raw := by
@@ -31,7 +31,7 @@ public theorem captured_forgery (trust : TrustPolicy g books) (clock : g.Clock)
   obtain ⟨_, _, _, _, _, _, checked, _⟩ := cap
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, accepted, _⟩ := checked
   rw [time] at accepted
-  exact (authorized_or_forgery trust hw canonical accepted).resolve_left denied
+  exact (authorized_or_forgery trust hw accepted).resolve_left denied
 
 variable (d : Deployment Ω S) (book : Ω → Authority) (q : Resources) (rec : Recorder)
 
@@ -57,7 +57,6 @@ variable {d book q rec} {e : Advantages}
 is over offsets selected before sampling. The overrun is paid once. -/
 public theorem authorization_of_circuits (clock : d.game.Clock)
     (trust : TrustPolicy d.game book)
-    (canonical : ∀ ω, d.law.support ω → (book ω).Canonical)
     (circuits : OffsetCircuits d book q rec)
     (ca : AuthorityIntegrity d.game book (q.limits 0) e.authority)
     (v : VerifiedImplementation d.address) (plan : ServicePlan S) :
@@ -88,7 +87,7 @@ public theorem authorization_of_circuits (clock : d.game.Clock)
       (Rat.add_le_add_left.mpr (Conditional.le_worst d (Meter.Overrun d q.draws) attack)))
   rintro ω hw within ⟨view, done, yes, _, last, t, b, w, cap, denied⟩
   obtain ⟨raw, ⟨_, i, lt, eq⟩, forged⟩ :=
-    captured_forgery trust clock hw (canonical ω hw) cap denied
+    captured_forgery trust clock hw cap denied
   obtain ⟨_, _, reads⟩ := circuits attack 0 (by decide)
   have size := (reads ω hw within view done yes last t b w cap).1
   exact ⟨i, Nat.lt_of_lt_of_le lt size, within, view, done, yes, last, t, b, w,

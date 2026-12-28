@@ -22,3 +22,10 @@ public import TlsAuthentication.Witness.RelayTransfer
 public import TlsAuthentication.Witness.UniformCapacity
 public import TlsAuthentication.Witness.LedgerCanonical
 public import TlsAuthentication.Witness.FirstConnect
+public import TlsAuthentication.Foundations.FullRecording
+public import TlsAuthentication.Foundations.AnnotateCopy
+public import TlsAuthentication.Foundations.ShapeIndependent
+public import TlsAuthentication.Foundations.BodyReplay
+public import TlsAuthentication.Foundations.OmissionReduction
+public import TlsAuthentication.ReplayBounds
+public import TlsAuthentication.Foundations.BudgetEdge

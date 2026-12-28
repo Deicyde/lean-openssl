@@ -42,7 +42,7 @@ The [profile](TlsAuthentication/Witness/Site.lean) fixes a single direct flight 
 
 The [necessary bounds](TlsAuthentication/Witness/Necessary.lean) apply even to a different choice of deployment or budget. Every `Realizable` witness entails a fresh-prefix transcript collision probability at most 2⁻³⁴ under the explicit uniform 32-byte challenge for every eligible player with 2³⁰ description bits and at most one query. It also entails Finished and record security at 2⁻⁵⁷ with one and sixteen queries respectively. These are consequences a witness would prove. They are not established bounds on the algorithms.
 
-The [six authentication tasks](TlsAuthentication/Contract.lean#L83-L124) are separate from the deployment witness. [Provenance](TlsAuthentication/Provenance.lean) is proved and [five tasks remain](FIRST-CONNECT.md). The default package excludes the admitted proofs in `Conditional.lean`.
+The [six authentication tasks](TlsAuthentication/Contract.lean#L83-L124) are separate from the deployment witness. [Provenance](TlsAuthentication/Provenance.lean) and [client recording](TlsAuthentication/Foundations/FullRecording.lean) are proved. [Four tasks remain](FIRST-CONNECT.md). The default package excludes the admitted proofs in `Conditional.lean`.
 
 ## Reproduce
 

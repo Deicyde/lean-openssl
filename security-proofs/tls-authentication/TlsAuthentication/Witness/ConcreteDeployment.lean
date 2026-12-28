@@ -76,7 +76,7 @@ public theorem unauthorized_certificate {rec : Recorder} {attack : (D).Attacker}
     ∃ raw, Authority.AtOffset w.certificate.body.items raw ∧
       ((enrollment I).book ω).Forgery raw :=
   Authority.captured_forgery (trust I R (Direct.inventory (ca apart))) (clock I R) hw
-    (enrollment_canonical derive ω) cap denied
+    cap denied
 
 public theorem authorization {rec : Recorder} {q : Resources} {e : Advantages}
     (verified : VerifiedImplementation (D).address)
@@ -84,6 +84,6 @@ public theorem authorization {rec : Recorder} {q : Resources} {e : Advantages}
     (game : AuthorityIntegrity (D).game (enrollment I).book (q.limits 0) e.authority) :
     (D).game.AuthorizationBound rec (budget D verified P q e) :=
   Authority.authorization_of_circuits (clock I R) (trust I R (Direct.inventory (ca apart)))
-    (fun ω _ => enrollment_canonical derive ω) circuits game verified P
+    circuits game verified P
 
 end TlsAuthentication.Witness.Site.Example

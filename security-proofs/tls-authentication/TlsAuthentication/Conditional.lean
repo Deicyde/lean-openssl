@@ -1,12 +1,13 @@
 module
 
-public import TlsAuthentication.Provenance
+public import TlsAuthentication.ReplayBounds
 
 /-!
 # Open reductions for the calibrated first-connect theorem
 
-Only the five tasks in this file are admitted. The checked package contains
-`compose`, `assure` and both deductions from those six statements.
+The four original statements below remain open. Each proof applies a
+checked reduction and stops at the missing simulation construction.
+The checked root separately proves server provenance and client recording.
 The two headline corollaries here inherit the outstanding admissions.
 No witness for `Realizable` is postulated or inferred.
 -/
@@ -21,13 +22,6 @@ variable (d : Deployment Ω S) (plan : ServicePlan S) (en : Enrollment Ω)
   (v : VerifiedImplementation d.address) (q : Resources) (e : Advantages)
 
 set_option warningAsError false in
-/-- Instrument the original reference step. No authentication or primitive
-hardness assumption is available when reconstructing the successful client. -/
-public theorem recording (hClock : d.game.Clock) (hFrame : FramingSafe d) :
-    ∃ r, Recording d r := by
-  sorry
-
-set_option warningAsError false in
 /-- Extract an unissued, correctly signed TBS from a chain or use its issuer's
 policy to justify the independent grant. Account for path length and aliases. -/
 public theorem authorization
@@ -35,6 +29,8 @@ public theorem authorization
     (hCA : AuthorityIntegrity d.game en.book (q.limits 0) e.authority)
     (hErrors : e.Nonnegative) (r : Recorder) (hr : Recording d r) :
     d.game.AuthorizationBound r (budget d v plan q e) := by
+  suffices replay : Authority.BodyReplay d plan en q from
+    Authority.authorization_of_body env replay hCA v r hr
   sorry
 
 set_option warningAsError false in
@@ -46,6 +42,8 @@ public theorem signature
       (q.limits d.limits.rounds) e.signature)
     (r : Recorder) (hr : Recording d r) :
     d.game.SignatureBound r (budget d v plan q e) := by
+  suffices sim : Signatures.SampledSimulation d plan q r from
+    Signatures.sampled_signature_bound (e := e) env.registry env.coins sim hSignature v
   sorry
 
 set_option warningAsError false in
@@ -62,6 +60,9 @@ public theorem transcript
     (r : Recorder) (hr : Recording d r)
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
+  suffices sims : Signatures.SampledSimulation d plan q r ∧
+      Origins.OmissionCircuits d plan en q r from
+    Origins.transcript_of_circuits env hErrors hGenerator hSignature hHash sims.1 sims.2 v hPKI
   sorry
 
 set_option warningAsError false in
@@ -79,6 +80,9 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
+  suffices sim : Origins.SessionCircuits d plan en q r from
+    Origins.session_of_circuits (e := e) env sim hGenerator hHash hExchange hSchedule
+      hFinished hRecord v
   sorry
 
 private theorem pending : Remaining d plan en v q e :=
@@ -86,7 +90,7 @@ private theorem pending : Remaining d plan en v q e :=
     signature d plan en v q e, transcript d plan en v q e, session d plan en v q e⟩
 
 /-- Calibrated risk for the original reference and its supplied implementation.
-This corollary depends on the five open tasks. -/
+This corollary depends on the four open tasks. -/
 public theorem axiom_tls_authentication_risk
     (env : Environment d plan en q) (games : Primitives d plan en q e)
     (small : (budget d v plan q e).total ≤ maxRisk) :
@@ -95,7 +99,7 @@ public theorem axiom_tls_authentication_risk
   risk_from_six (pending d plan en v q e) env games small
 
 /-- An input certificate is required for the very same deployment, sampler,
-implementation, resource vector and relay. Five tasks remain open. -/
+implementation, resource vector and relay. Four tasks remain open. -/
 public theorem axiom_tls_server_authentication (relay : d.Attacker)
     (h : Instance d plan en v q e relay) :
     ∃ r : Recorder, Assurance d v r relay (budget d v plan q e) :=

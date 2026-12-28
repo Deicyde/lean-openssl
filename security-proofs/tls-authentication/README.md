@@ -13,7 +13,8 @@ against arbitrary eligible network programs is still conditional.
 
 [`Experiment.missingFlight_zero`](TlsAuthentication/MissingFlight.lean#L126)
 proves the driver term is zero. [Server provenance](TlsAuthentication/Provenance.lean)
-is proved for every server satisfying the local model. The experiment covers one
+is proved for every server satisfying the local model. [Client recording](TlsAuthentication/Foundations/FullRecording.lean#L60-L74)
+is proved for every deployment satisfying the clock and framing conditions. The experiment covers one
 initial client connection and an atomic, single-use server model.
 
 ## Deployment witness
@@ -32,7 +33,7 @@ concern key sampling, certificate draw budgets, circuit costs, domain and losses
 ## Conditional theorem
 
 [**The revised contract**](CONDITIONAL.md) separates a calibrated deployment
-from the five open proofs. The default package proves [generic assembly and
+from the four open proofs. The default package proves [generic assembly and
 implementation transfer](TlsAuthentication/Assembly.lean#L183-L213), the
 [quantitative relay consequence](TlsAuthentication/Assembly.lean#L297-L336)
 and [both deductions from six explicit tasks](TlsAuthentication/Contract.lean#L141-L165).
@@ -43,8 +44,11 @@ derives the original conclusion with explicit outstanding hypotheses. The
 [calibration](TlsAuthentication/Calibration.lean) checks the numerical arithmetic.
 
 [Conditional.lean](TlsAuthentication/Conditional.lean) is deliberately outside the
-default build. Its five `sorry` declarations are the remaining proof assignments.
-The headline corollaries in that file depend on those admissions. Check them with
+default build. Its four `sorry` declarations are the remaining proof assignments.
+The headline corollaries in that file depend on those admissions.
+[The checked replay theorem](TlsAuthentication/ReplayBounds.lean) derives the
+same assurance from four explicit simulation constructions. Their existence
+and size bounds remain open. Check them with
 `lake build +TlsAuthentication.Conditional:olean`.
 
 ## Open proof targets

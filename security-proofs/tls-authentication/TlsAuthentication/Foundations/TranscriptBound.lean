@@ -38,11 +38,11 @@ private theorem sum (p s g h x : Rat) :
 
 /-- Split off unapproved keys and new messages with the *actual* verifier.
 The same two overrun charges as in the specified price suffice. -/
-public theorem transcript_bound (server : HonestServer d.game plan)
+public theorem transcript_of_new (server : HonestServer d.game plan)
     (pki : d.game.AuthorizationBound r (budget d v plan q e))
-    (sim : Signatures.Simulation d plan q r)
-    (game : SignatureSecurity d.game plan.signCoins plan.slots
-      (q.limits d.limits.rounds) e.signature)
+    (newBound : ∀ a, d.law.probability (fun ω => Meter.Overrun d q.draws a ω ∨
+      d.game.AtFlight r a (fun p h _ _ w => p.Allows p.cfg.host w.key ∧ ¬ Prior h w) ω) ≤
+        e.signature + worst d (Meter.Overrun d q.draws))
     (older : OmissionEstimate d r q e) :
     d.game.TranscriptBound r (budget d v plan q e) := by
   apply (d.game.transcript_bound_iff r _).mpr
@@ -53,7 +53,7 @@ public theorem transcript_bound (server : HonestServer d.game plan)
       (e.generator + 2 * e.hash) + (e.signature + worst d (Meter.Overrun d q.draws)) := by
     refine Rat.le_trans (d.law.probability_le_add ?_)
       (Rat.le_trans (Rat.add_le_add_right.mpr (older a))
-        (Rat.add_le_add_left.mpr (Signatures.new_or_overrun (e := e) sim game a)))
+        (Rat.add_le_add_left.mpr (newBound a)))
     rintro ω hw good ⟨view, run, ok, fresh, last, t, b, w, cap, flag, grant⟩
     have prior : Prior (d.game.log a ω view) w := by
       apply Classical.byContradiction
@@ -71,5 +71,15 @@ public theorem transcript_bound (server : HonestServer d.game plan)
   refine ⟨view, run, ok, fresh, last, t, b, w, cap, flag, ?_⟩
   exact Classical.byContradiction fun denied =>
     trusted ⟨view, run, ok, fresh, last, t, b, w, cap, denied⟩
+
+/-- Specialization to a pointwise simulation by a single player. -/
+public theorem transcript_bound (server : HonestServer d.game plan)
+    (pki : d.game.AuthorizationBound r (budget d v plan q e))
+    (sim : Signatures.Simulation d plan q r)
+    (game : SignatureSecurity d.game plan.signCoins plan.slots
+      (q.limits d.limits.rounds) e.signature)
+    (older : OmissionEstimate d r q e) :
+    d.game.TranscriptBound r (budget d v plan q e) :=
+  transcript_of_new server pki (Signatures.new_or_overrun (e := e) sim game) older
 
 end TlsAuthentication.Foundations.Origins

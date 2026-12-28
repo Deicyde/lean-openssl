@@ -1,7 +1,7 @@
 # TLS 1.3 server authentication at first connect
 
 **Current proof entry point.** See the [conditional theorem and hypotheses](CONDITIONAL.md)
-for the five open proofs and the separate deployment-existence requirement. This document describes the underlying target
+for the four open proofs and the separate deployment-existence requirement. This document describes the underlying target
 and more general experiment. The conditional theorem fixes the circuit interpreter and
 uses a server with atomic release of each successful signature and its Finished flight.
 

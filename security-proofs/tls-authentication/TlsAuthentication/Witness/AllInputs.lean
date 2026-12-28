@@ -75,12 +75,11 @@ public theorem realizable (inputs : Example.DeploymentInputs derive v)
 
 /-- Conditional on the remaining site and reduction work, with exactly
 the original completion goal. No deployment existence claim is admitted. -/
-public theorem complete_of_work {ann : Recorder.Annotation}
+public theorem complete_of_work
     (inputs : Example.DeploymentInputs derive v) (games : Direct.Eight ca Example.front)
-    (inv : Example.DriverInvariant derive ann)
     (proofs : ∀ q e, Environment D P (enrollment ca) q →
-      Primitives D P (enrollment ca) q e → Example.ProofWork derive ann q e) :
+      Primitives D P (enrollment ca) q e → Example.ProofWork derive q) :
     Complete D P (enrollment ca) v :=
-  Example.complete_of_work derive_apart inputs games inv proofs
+  Example.complete_of_work derive_apart inputs games proofs
 
 end TlsAuthentication.Witness.Site.SampleRun
