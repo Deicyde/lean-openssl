@@ -1,10 +1,27 @@
 # Where the four authentication proofs stand
 
-**All four universal statements are still open.** Their types in [Conditional.lean](TlsAuthentication/Conditional.lean#L28-L111) are unchanged. There are four admissions. The private `signing_work` construction is shared by signature and transcript binding. The default package checks the deductions below independently of that module. The final theorem in the open module depends on `sorryAx`.
+**All four universal statements are still open.** Their types in [Conditional.lean](TlsAuthentication/Conditional.lean#L28-L133) are unchanged. There are four admissions. The private `signing_work` construction is shared by signature and transcript binding. The default package checks the deductions below independently of that module. The final theorem in the open module depends on `sorryAx`.
 
 The distinction that matters is who chooses the program and when. A proof can examine a completed run to identify a certificate, a signature, or two different transcripts. A primitive security bound applies to a single eligible program fixed before the challenged sample is drawn. That program sees only its game's inputs and prior replies. Its instructions must fit the [original work and round limits](TlsAuthentication/Foundations/Oracle.lean#L30-L53). Independent advice can be fixed only as allowed by the sampling proof.
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
+
+## What the new proofs remove
+
+[`remaining_of_cuts`](TlsAuthentication/Cuts.lean#L110-L129) constructs all six fields of the original contract from [explicit sufficient conditions](TlsAuthentication/Cuts.lean#L89-L99). It handles any faithful recorder. It uses neither the admitted module nor a replacement security game. The conditions still require proof for arbitrary eligible network programs. [Completion](TlsAuthentication/Cuts.lean#L131-L135) also requires a realizable deployment.
+
+| Reduction | What Lean now proves | What remains |
+| --- | --- | --- |
+| Authorization | The [selector](TlsAuthentication/Foundations/CaPathSelect.lean#L45) rebuilds the path from the plaintext Certificate body and finds the first child with a registered parent key. On a fresh denied acceptance, [that child's TBS is absent from the entire signing ledger](TlsAuthentication/Foundations/CaPathSelect.lean#L119-L130). The selection [ignores the issuance ledger](TlsAuthentication/Foundations/CaPathInventory.lean). | Recover a candidate from the inputs allowed in the CA experiment at the stated cost. The CA player sees no client plaintext trace. [Rewired rounds and issuer lists](TlsAuthentication/Foundations/CaPathMix.lean) can share the 16,384 charges. |
+| Signature | The two [fresh-message events](TlsAuthentication/Foundations/SignBranches.lean) use separate programs. One is for a binding flight and the other is for an omitted ServerHello. [Rewiring two network rounds](TlsAuthentication/Foundations/SignWire.lean) fits the budget. [Wins on other samples](TlsAuthentication/Foundations/SignBranchCellMass.lean) can cover missed mass. | Find suitable outputs for each fixed advice value, or cover the deficit. With a fixed past reply tape the register proof does not simulate every possible enrollment-dependent reply. [A failure of either estimate](TlsAuthentication/Foundations/SignBranchCell.lean#L40) isolates one advice value for that same branch. |
+| Transcript | [Failed generator replies cancel](TlsAuthentication/Foundations/DrawCancel.lean#L55-L88). [One round reads a decision bit](TlsAuthentication/Foundations/DrawReadout.lean) and [three rewired rounds produce the hash inputs](TlsAuthentication/Foundations/HashWire.lean). [A shared replay proof](TlsAuthentication/Foundations/DigestJoint.lean) handles signed omissions and both session prefix cases. The hash players may depend on all randomness independent of the challenge. | Construct a decision rule that covers enough real events and whose ideal positives have affordable evidence. [The one-player inequality](TlsAuthentication/Foundations/DigestCells.lean) leaves one hash allowance for misses. [Two players](TlsAuthentication/Foundations/DigestRecognition.lean) can divide the required evidence. Neither sees the fresh nonce when its circuit is chosen. |
+| Session | [The classification](TlsAuthentication/Foundations/SessionCutFlight.lean#L88) reduces divergence to a prefix digest discrepancy, an exchange failure or a new authenticated record. In the last case, [the first differing packet](TlsAuthentication/Foundations/SessionCutBound.lean#L61) in the accepted ledger has index below 16. This route needs no separate Finished comparison. | Connect the real adaptive execution to the independent exchange, schedule and record games within the work limit. The ledger index gives no count of earlier unsuccessful tests. The [original pricing](TlsAuthentication/Foundations/SessionCutPriceCases.lean) still includes the Finished allowance. |
+
+### Why the full-input lookup cannot close the calibrated case
+
+[The actual circuit bound](TlsAuthentication/Foundations/DigestCapacity.lean#L70-L145) applies even if an arbitrary 32-byte nonce can be supplied separately for each deployment sample. One matching row fixes the service tape and a public input containing a particular service key. Those events are independent. For N service bytes and m rows, the probability of matching **any** row is at most m × 2⁻¹²⁸ / 256ᴺ. The real gate description charges at least one bit per row. At calibration m ≤ 2⁵⁶ and N ≥ 96, giving **at most 2⁻⁸⁴⁰**. Thus the eligible full-input lookup must miss some supported samples of every event above 2⁻⁶⁴. This result only concerns this lookup construction. A circuit that ignores or computes over parts of its input can cover many rows.
+
+[The session split](TlsAuthentication/Foundations/SessionCutPrice.lean#L66) localizes any excess to one component for one attacker. At calibration, for each slot and group, [some fixed value of all other coins](TlsAuthentication/Foundations/SessionCutPriceCalibrated.lean#L50) must leave more than 2¹⁹² possible 32-byte blocks or 2⁴⁴⁸ possible 64-byte blocks on that component. The uniform distribution permits both counts. They alone yield no contradiction.
 
 ## What follows from the original hypotheses
 
@@ -106,6 +123,10 @@ open TlsAuthentication
 #print axioms Foundations.Origins.session_event_bound
 #print axioms Foundations.Recording.strong_risk_eq
 #print axioms Foundations.Origins.ShareCases.Switch.bound
+#print axioms Foundations.Generator.Dictionary.calibrated_capacity
+#print axioms Foundations.Origins.SessionCut.session_or_excess
+#print axioms Conditional.remaining_of_cuts
+#print axioms Conditional.complete_of_cuts
 #print axioms Conditional.remaining_of_synthesis
 #print axioms Conditional.complete_of_compilers
 #print axioms Conditional.assurance_or_exception

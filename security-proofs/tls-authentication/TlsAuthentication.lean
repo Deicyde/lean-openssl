@@ -37,3 +37,5 @@ public import TlsAuthentication.CircuitComposition
 public import TlsAuthentication.Synthesis
 public import TlsAuthentication.CalibratedCases
 public import TlsAuthentication.Witness.WindowSecurity
+public import TlsAuthentication.Cuts
+public import TlsAuthentication.Foundations.DigestCapacity

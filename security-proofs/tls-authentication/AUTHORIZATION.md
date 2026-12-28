@@ -1,8 +1,10 @@
 # Which certificate replays fit the CA game?
 
-**The CA input and the allowed independent advice determine the certificate body.** Lean proves that a finite circuit can reproduce it. The original [authorization theorem](TlsAuthentication/Conditional.lean#L28-L40) also imposes a work limit. The general case at that limit remains open.
+**The CA input and the allowed independent advice determine the certificate body.** Lean proves that a finite circuit can reproduce it. The original [authorization theorem](TlsAuthentication/Conditional.lean#L28-L43) also imposes a work limit. The general case at that limit remains open.
 
 [The uniform extraction proof](REDUCTIONS.md#authorization) gives one common certificate offset for matching game inputs and independent advice. Compiling that function within the original work budget remains open.
+
+[The path selector](TlsAuthentication/Foundations/CaPathSelect.lean#L45) finds one fresh certificate from the plaintext without guessing an offset. The [mixed bound](TlsAuthentication/Foundations/CaPathMix.lean) can spend part of the allowance on rewired rounds and the rest on a dictionary of issuer keys. The input to the CA game does not include the received plaintext body.
 
 ## What the player can know
 
@@ -35,7 +37,7 @@ For positive CA error with a nontrivial union bound, [`Residual`](TlsAuthenticat
 
 There is a checked reason to avoid enumerating all successful inputs. Under the environment, nonnegative prices, risk budget and raw delivery requirements, [some fixed advice has more than 2¹²⁷ distinct delivered inputs](TlsAuthentication/Foundations/ReplayMass.lean#L102). This already excludes failures and overruns. Even after projecting the wire positions, [one row per such input exceeds the 2⁵⁶ work limit](TlsAuthentication/Foundations/ReplayPrice.lean#L97) for this compiler. This lower bound concerns the delivery table. It says nothing about how many rows contain an unissued edge or how small a direct computation can be.
 
-[`security_of_residual`](TlsAuthentication/ReplayBounds.lean#L32-L51) composes this narrower obligation with the signature, transcript and session simulations. The original [four open statements](TlsAuthentication/Conditional.lean#L28-L107) retain their hypotheses and still depend on `sorryAx`. The checked package and the concrete relay example are built separately from that file.
+[`security_of_residual`](TlsAuthentication/ReplayBounds.lean#L32-L51) composes this narrower obligation with the signature, transcript and session simulations. The original [four open statements](TlsAuthentication/Conditional.lean#L28-L133) retain their hypotheses and still depend on `sorryAx`. The checked package and the concrete relay example are built separately from that file.
 
 ## Grouping samples by the certificate that works
 

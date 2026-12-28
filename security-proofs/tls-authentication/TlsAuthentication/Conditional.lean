@@ -1,12 +1,12 @@
 module
 
-public import TlsAuthentication.Operational
+public import TlsAuthentication.Cuts
 
 /-!
 # Open reductions for the calibrated first-connect theorem
 
 Four construction tasks remain open. Signing and transcript binding
-share a single construction for the actual recorder. All transfers
+use separate cases before falling back to the shared construction. All transfers
 to arbitrary complete and faithful recorders are checked separately.
 The checked root separately proves server provenance and client recording.
 The two headline corollaries here inherit the outstanding admissions.
@@ -35,12 +35,20 @@ public theorem authorization
   · exact ok
   obtain ⟨expensive,nonlocalBytes,noCode⟩ := excess.cost env
   have misses := excess.missed
+  rcases Authority.Cut.authorization_or_large env v hr e with ok | ⟨b,w,large⟩
+  · exact ok
+  have unexplained := large.no_mix env hCA
+  have missingField := large.outside_fields env hCA
+  have missingPlayer := large.escape env hCA
   sorry
 
 set_option warningAsError false in
 private theorem signing_work (env : Environment d plan en q) :
     Signatures.Residual d plan en q (Recorder.instrument Recorder.actual) e.signature := by
   intro positive small a z cost mass
+  by_cases exposed : Signatures.Order.Registers.Exposed d plan q
+      (Recorder.instrument Recorder.actual) a z
+  · exact Signatures.Order.Registers.covers env.cost exposed
   by_cases split : ∃ i, i < q.endpoint ∧
       Signatures.Order.Switch.Split d plan q (Recorder.instrument Recorder.actual) a z i
   · obtain ⟨_,hi,pair⟩ := split
@@ -61,8 +69,12 @@ public theorem signature
       (q.limits d.limits.rounds) e.signature)
     (r : Recorder) (hr : Recording d r) :
     d.game.SignatureBound r (budget d v plan q e) := by
-  exact Signatures.transfer secret_agreement env.clock env.framing hr
-    (Signatures.signature_of_residual env hSignature (signing_work d plan en q e env) v)
+  apply Signatures.Credit.signature env v hr
+  intro a
+  rcases Signatures.Credit.need_or_cell env hSignature a false with ok | ⟨z,big⟩
+  · exact ok
+  exact (big.full.noPlayer (signing_work d plan en q e env big.full.positive
+    big.full.nontrivial a z big.full.staticCost big.full.rows)).elim
 
 set_option warningAsError false in
 /-- Include omitted ordinary ServerHello bytes and retry re-encoding. The
@@ -78,13 +90,21 @@ public theorem transcript
     (r : Recorder) (hr : Recording d r)
     (hPKI : d.game.AuthorizationBound r (budget d v plan q e)) :
     d.game.TranscriptBound r (budget d v plan q e) := by
-  have paid := Signatures.required_bound env hSignature (signing_work d plan en q e env)
+  apply Signatures.Credit.transcript env hPKI hr
+  · intro a
+    rcases Signatures.Credit.need_or_cell env hSignature a true with ok | ⟨z,big⟩
+    · exact ok
+    exact (big.full.noPlayer (signing_work d plan en q e env big.full.positive
+      big.full.nontrivial a z big.full.staticCost big.full.rows)).elim
   rcases Origins.TranscriptReplay.omission_or_excess (e := e) env hGenerator hHash with
     older | ⟨a,excess⟩
-  · exact transcript_of_required env hPKI hr paid older
-  have expensive := excess.charges
-  have misses := excess.errors
-  have uncounted := excess.outside
+  · exact older
+  have noTest : ¬ DigestTest d plan en q e a
+      (Generator.Dictionary.Hit d q a Origins.SignedOmission) :=
+    fun t => Rat.not_le.mpr excess.mass (t.bound env hGenerator hHash (fun _ _ h => .inl h))
+  have misses := Origins.Readout.uncovered env hGenerator hHash excess
+  have allCells := Origins.DigestJoint.uncovered (e := e) (a := a) env hGenerator hHash
+    (fun _ _ h => .inl h) excess.mass
   sorry
 
 set_option warningAsError false in
@@ -102,12 +122,14 @@ public theorem session
     (hRecord : RecordSecurity q.records e.record)
     (r : Recorder) (hr : Recording d r) :
     d.game.SessionBound r (budget d v plan q e) := by
-  rcases ServiceMass.session_or_excess env hErrors hGenerator hHash hExchange hSchedule
-    hFinished hRecord v hr with ok | ⟨a,excess⟩
+  rcases Origins.SessionCut.session_or_excess env hErrors hGenerator hHash hExchange hSchedule
+    hFinished hRecord v hr with ok | ⟨a,excess,cut,j,part⟩
   · exact ok
-  have mass := excess.underMeter
-  have noDetector := excess.outsideDetector
   have noSwitch := excess.noSwitch
+  have noTest : ¬ LinkTest d plan en q e a j :=
+    fun t => Rat.not_le.mpr part.high (t.bound env hGenerator hHash)
+  have unlisted := part.independent env.cost.size.sessions.1
+  have joint := cut.high
   sorry
 
 private theorem pending : Remaining d plan en v q e :=
