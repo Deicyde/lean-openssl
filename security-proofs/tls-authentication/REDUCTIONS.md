@@ -24,6 +24,14 @@ Write n for the endpoint allowance. [An inlined call](TlsAuthentication/Foundati
 
 [The remaining authorization task](TlsAuthentication/Foundations/CaGateReduction.lean) is to supply the wiring and decisions on each part of a layout. The replay still runs the pinned client, including the protected-record processing. No bound has been proved for compiling that whole computation, for finding the input registers across varying message lengths, or for the number of inlined calls required on arbitrary attacks. The 16-call estimate places no new restriction on the deployment or attacker.
 
+### Compiling the first server request
+
+[The packet proof](TlsAuthentication/Foundations/CaFeedPacket.lean) reads the little-endian byte wires used by the network program. It covers a request count larger than the packet's capacity. [The compiled call](TlsAuthentication/Foundations/CaFeedRound.lean) reads the public prefix of the CA challenge, evaluates that network round, supplies the empty slot's header and passes the computed bytes directly into the service router. Only the public input width, destination and transmitted packet length are fixed within a part. All packet contents still come from the challenged execution.
+
+[The decision theorem](TlsAuthentication/Foundations/CaFeedRoute.lean) gives one router for all programs and enrollments. When the opening network command is a server request to a live slot, its compiled output is exactly the prescribed directive and decodes back to it. The two programs together cost at most 25n/4 in gate operands. [Both tag bits](TlsAuthentication/Foundations/CaFeedRead.lean) can be read at fixed addresses. The proof checks that the bits used from a variable-length answer are actually present.
+
+[The player theorem](TlsAuthentication/Foundations/CaFeedPlayer.lean) charges a part of a certificate position to the original CA game if each relevant output bit follows from two adaptive reads. Those reads may use any challenge bit, the first network round's internal registers, or emitted directive bits. When more work is needed, the two calls leave room for 14 further endpoint calls in the sufficient bound above. This result requires the first command itself to target the service. It gives no construction yet for arbitrary command sequences, changing packet boundaries or the complete client computation.
+
 ## Pricing the certificate and transcript programs
 
 [The composition proof](TlsAuthentication/Foundations/GenHashAssembly.lean) checks the implication from the following constructions to the original six tasks, the original risk threshold and the completion predicate. It preserves the eight game premises, the deployment conditions and the supplied implementation interface. The construction proofs for arbitrary attackers are still missing. Neither the implication nor a successful build of the default target establishes the headline theorem.
@@ -298,6 +306,10 @@ open TlsAuthentication
 #print axioms Foundations.Authority.Machine.calls_price
 #print axioms Foundations.Authority.Machine.measured_answer
 #print axioms Foundations.Authority.Machine.authorization_from_wiring
+#print axioms Foundations.Authority.Machine.first_directive
+#print axioms Foundations.Authority.Machine.first_player
+#print axioms Foundations.Authority.Machine.first_mass
+#print axioms Foundations.Authority.Machine.wire_after_request
 #print axioms Foundations.Authority.Cut.decode_minimum
 #print axioms Foundations.Authority.Cut.source_count
 #print axioms Foundations.Authority.Machine.authorization_or_positions

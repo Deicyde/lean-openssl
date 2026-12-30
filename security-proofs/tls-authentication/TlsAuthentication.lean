@@ -59,3 +59,4 @@ public import TlsAuthentication.Foundations.GenExecReduction
 public import TlsAuthentication.Foundations.GenMeterReduction
 public import TlsAuthentication.Foundations.GenHashAssembly
 public import TlsAuthentication.Foundations.CaGateReduction
+public import TlsAuthentication.Foundations.CaFeedPlayer
