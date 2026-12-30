@@ -61,3 +61,5 @@ public import TlsAuthentication.Foundations.GenHashAssembly
 public import TlsAuthentication.Foundations.CaGateReduction
 public import TlsAuthentication.Foundations.CaFeedPlayer
 public import TlsAuthentication.Foundations.GenFullAssembly
+public import TlsAuthentication.Foundations.SignGatesAssembly
+public import TlsAuthentication.Foundations.SignGatesResidual

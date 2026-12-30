@@ -67,6 +67,21 @@ The [remaining two outputs](TlsAuthentication/Foundations/GenHashRound.lean) hav
 
 [One concrete circuit](TlsAuthentication/Foundations/SignLinear.lean#L32) shares the original program's NAND gates across passive client commands up to a selected client or disclosure instruction. It requires a common public width and fixed reply lengths at each earlier position. [At calibration](TlsAuthentication/Foundations/SignLinearBound.lean#L54) the selected instruction costs at most 2³⁴ description bits. [The signature reader](TlsAuthentication/Foundations/SignPacketHeader.lean) locates CertificateVerify using the preceding length field when it has access to the reassembled plaintext and knows the Certificate offset. Producing that plaintext within the signing player's budget is a separate step.
 
+### Replaying signing requests with public service circuits
+
+[Three fixed circuits](TlsAuthentication/Foundations/SignGatesUniform.lean) suffice for the service callbacks on the live signing tape. They compute routing, the exchange and the ServerHello. [The service step](TlsAuthentication/Foundations/SignGatesStep.lean) returns a slot update, a signing question and a function of the future reply. The question is fixed before that reply arrives. Changing the unused signing circuit leaves this entire step unchanged. [The idle case](TlsAuthentication/Foundations/SignGatesIdle.lean) accounts for absent answers.
+
+[Every live prefix](TlsAuthentication/Foundations/SignGatesRun.lean) reaches the correct next question up to directory aliases. The [terminal computation](TlsAuthentication/Foundations/SignGatesOutput.lean) recovers exactly the same answer as the earlier decoder. These proofs use the unchanged reference client.
+
+For the 64-round calibration the accounting has two parts.
+
+* [The schedule](TlsAuthentication/Foundations/SignGatesSchedule.lean) is the same sequence of three circuits repeated up to 64 times. Each execution takes a subsequence. A question at index i can reach at most i + 1 visits, including its own. The two halves of the final instruction can each repeat the whole program. This gives [at most 6,624 calls](TlsAuthentication/Foundations/SignGatesCount.lean) across the player, with at most 192 in one instruction half.
+* [The gate price](TlsAuthentication/Foundations/SignGatesPrice.lean) allows 192 component calls per half, each of description size at most 2⁴⁰, with input addresses at most 64 × 2⁴⁰ and extra operand fees up to 100 × 2⁴⁰. The shared gate description then costs at most 677 × 2⁴⁰. [The instruction compiler](TlsAuthentication/Foundations/SignGatesCompile.lean) additionally pays for 29 adaptive reads per required output bit, the signature packet, the fields and the unused halves. The resulting bound is 69,694,037,519,990,425 out of 2⁵⁶ work units. These are units of description size.
+
+[The direct application](TlsAuthentication/Foundations/SignGatesResidual.lean) uses the exact `Residual` predicate required by the shared `signing_work` goal. If that goal fails, one heavy advice cell must defeat every qualifying choice of public circuits at every funded price, as well as the earlier gate-count test.
+
+The missing step is a **single wiring for all samples** in each required family. It must compute the component inputs, simulate the intervening client and record processing and make the required output bits readable within that price. A subsequence for each execution does not supply that wiring. [The reduction](TlsAuthentication/Foundations/SignGatesReduction.lean) identifies one family on which every funded choice would fail if the signing bound failed. [The combined theorem](TlsAuthentication/Foundations/SignGatesAssembly.lean) keeps the constructions for both signing branches, CA, transcript and session explicit.
+
 ## What a signing player must compute
 
 [The alternative for the original signature bound](TlsAuthentication/Foundations/SignBitsReduction.lean#L53) uses only the original premises. If the bound fails, fix one attacker and one independent advice value. Lean obtains a shortest list of real executions in the ordinary fresh-message branch whose combined enrollment-seed and signing-tape probability exceeds the primitive allowance. [Distinct list positions have distinct pairs](TlsAuthentication/Foundations/SignBitsFinite.lean#L75-L89). At least one of the following must then hold for the selected list.
@@ -325,6 +340,14 @@ open TlsAuthentication
 #print axioms Foundations.Authority.Cut.source_count
 #print axioms Foundations.Authority.Machine.authorization_or_positions
 #print axioms Foundations.Signatures.TapeCount.goal_iff
+#print axioms Foundations.Signatures.Order.Observed.executed_components
+#print axioms Foundations.Signatures.Order.Observed.resultWith_eq
+#print axioms Foundations.Signatures.Order.Observed.scheduled
+#print axioms Foundations.Signatures.Order.Observed.price_calibrated
+#print axioms Foundations.Signatures.Order.Observed.signature_or_unwired
+#print axioms Foundations.Signatures.Order.Observed.residual_or_unwired
+#print axioms Conditional.remaining_of_service_wiring
+#print axioms Conditional.complete_of_service_wiring
 #print axioms Foundations.Generator.Machine.first_query
 #print axioms Foundations.Generator.Machine.final_parts
 #print axioms Foundations.Generator.Machine.move_full
