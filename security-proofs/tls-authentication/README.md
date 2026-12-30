@@ -36,6 +36,8 @@ and selects an unissued certificate on a denied acceptance. Its general circuit 
 
 [The field and transcript proofs](REDUCTIONS.md#pricing-the-certificate-and-transcript-programs) bound a Certificate message by 364 entries, characterize the signing comparison by a count of winning samples and implement the initial ClientHello query with no NAND gates. [The composition](TlsAuthentication/Foundations/GenHashAssembly.lean) still needs the four constructions. The admitted module remains outside the default build.
 
+[The server replay](REDUCTIONS.md#replaying-the-server-with-the-endpoint-circuits) now uses the four supplied endpoint circuits and recovers the exact Certificate body. [The cost proof](TlsAuthentication/Foundations/CaGateAnswer.lean) prices shared gates by their operand addresses. Compiling the full replay within this budget for all attacks remains open.
+
 ## Deployment witness
 
 [The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519

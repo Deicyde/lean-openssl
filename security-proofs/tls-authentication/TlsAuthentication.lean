@@ -58,3 +58,4 @@ public import TlsAuthentication.Foundations.CaExecOffset
 public import TlsAuthentication.Foundations.GenExecReduction
 public import TlsAuthentication.Foundations.GenMeterReduction
 public import TlsAuthentication.Foundations.GenHashAssembly
+public import TlsAuthentication.Foundations.CaGateReduction

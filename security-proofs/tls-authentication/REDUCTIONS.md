@@ -6,6 +6,24 @@ The distinction that matters is who chooses the program and when. A proof can ex
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
 
+## Replaying the server with the endpoint circuits
+
+[The uniformity proof](TlsAuthentication/Foundations/CaGateUniform.lean) selects four programs once, before either the network program or the draw. Each fits the endpoint allowance. The [new service step](TlsAuthentication/Foundations/CaGateStep.lean) takes the slot count, public input, credentials, a slot, its two tape segments and the arriving packet. The only information it needs about the service plan at runtime is the slot count.
+
+* [The directive reader](TlsAuthentication/Foundations/CaGateDirective.lean) recovers the omitted verification key from the public certificate and grant directory. It works when several entries resolve to the same key.
+* [The exchange and hello programs](TlsAuthentication/Foundations/CaGateIssue.lean) use the selected share and the actual random tape. They prepare the signature request and the function that builds the reply from its answer. A failed exchange or a reserved random value generates no signing request.
+* [The signing circuit](TlsAuthentication/Foundations/CaGateSigner.lean) handles each supported signature algorithm, the actual credential, messages of at most 146 bytes and the exact slot coins. The step proof includes failed signing, rejected requests and inactive slots.
+
+[Induction over the adaptive execution](TlsAuthentication/Foundations/CaGatePath.lean) recovers the accepted Certificate body on every relevant run. [The field theorem](TlsAuthentication/Foundations/CaGateFields.lean) transfers that equality to every input used to measure a certificate position. When the same challenge has several preimages, only the proof picks a supporting run. The reader receives the ordinary CA challenge.
+
+### Charging the circuit calls
+
+Write n for the endpoint allowance. [An inlined call](TlsAuthentication/Foundations/CaGateStack.lean) adds two NAND gates to recreate the constant wires, then runs the endpoint with its inputs drawn from any designated caller registers. All previous registers remain available. [The operand bound](TlsAuthentication/Foundations/CaGateCharge.lean) charges at most three times the original operand cost plus n/8, for caller programs of at most 6n gates and input addresses at most 6n. A later call pays for its own references to the result.
+
+[The combined price](TlsAuthentication/Foundations/CaGateCalls.lean) allows up to 16 such calls of size at most n plus other gates whose operand encodings cost at most 3n. Their total operand cost is at most 53n. [The last 12n](TlsAuthentication/Foundations/CaGateAnswer.lean) suffice for two adaptive reads per output bit, the header, output addresses and the second instruction half, even for a 16,384-byte output. This gives a sufficient condition within the original 65n minimum work budget. A program with more calls can instead use its measured cost directly.
+
+[The remaining authorization task](TlsAuthentication/Foundations/CaGateReduction.lean) is to supply the wiring and decisions on each part of a layout. The replay still runs the pinned client, including the protected-record processing. No bound has been proved for compiling that whole computation, for finding the input registers across varying message lengths, or for the number of inlined calls required on arbitrary attacks. The 16-call estimate places no new restriction on the deployment or attacker.
+
 ## Pricing the certificate and transcript programs
 
 [The composition proof](TlsAuthentication/Foundations/GenHashAssembly.lean) checks the implication from the following constructions to the original six tasks, the original risk threshold and the completion predicate. It preserves the eight game premises, the deployment conditions and the supplied implementation interface. The construction proofs for arbitrary attackers are still missing. Neither the implication nor a successful build of the default target establishes the headline theorem.
@@ -273,6 +291,13 @@ Run `lake build` from this package. [The checks](TlsAuthentication/Checks.lean) 
 import TlsAuthentication
 import TlsAuthentication.Conditional
 open TlsAuthentication
+#print axioms Foundations.Authority.Machine.components_exist
+#print axioms Foundations.Authority.Machine.Uniform.certificate
+#print axioms Foundations.Authority.Machine.Uniform.field
+#print axioms Foundations.Authority.Machine.stack_eval
+#print axioms Foundations.Authority.Machine.calls_price
+#print axioms Foundations.Authority.Machine.measured_answer
+#print axioms Foundations.Authority.Machine.authorization_from_wiring
 #print axioms Foundations.Authority.Cut.decode_minimum
 #print axioms Foundations.Authority.Cut.source_count
 #print axioms Foundations.Authority.Machine.authorization_or_positions
