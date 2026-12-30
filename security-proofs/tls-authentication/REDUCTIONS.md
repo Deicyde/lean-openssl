@@ -73,6 +73,14 @@ A second request block in the game uses host part two. The real client might rec
 
 The [two failure theorems](TlsAuthentication/Foundations/GenExecReduction.lean#L58) give necessary conditions for exceeding the original bounds. They do not establish that every supported deployment admits affordable decision and hash circuits or the required channel simulations. All four general reductions in [Conditional.lean](TlsAuthentication/Conditional.lean) remain open.
 
+### What the draw limit buys
+
+For the 65,536-unit resource vector, Lean now proves that [the local replay check succeeds](TlsAuthentication/Foundations/GenMeterReplay.lean) on every supported capture within the meter. The first four setup draws cost 116. [Decoding the trust anchors](TlsAuthentication/Foundations/GenMeterSetup.lean) can add a variable number of requests. [The counter invariant](TlsAuthentication/Foundations/GenMeterCore.lean) bounds both generator counters by the accumulated fee, charging one unit per call plus the requested bytes. It also handles a zero-byte request. [Each recorded draw](TlsAuthentication/Foundations/GenMeterServed.lean) after setup then returns the same answer with no new host randomness. All of them can be replayed on part one. The general theorem permits a larger limit, where this argument alone gives no such conclusion.
+
+A [remaining accepted execution](TlsAuthentication/Foundations/GenMeterCase.lean) identifies the original service slot, client offset, both negotiated shares, the server's shared secret and a different Finished transcript digest. At calibration there are at most three positions per slot, including the retry position. The [six choices](TlsAuthentication/Foundations/GenMeterUnion.lean) per position are the two groups and three suites. The original multiplier of twelve leaves two allowances per choice.
+
+[One allowance](TlsAuthentication/Foundations/GenMeterSwitch.lean) pays for the successful exchange comparison, expansion and terminal games. The other can absorb two one-sided errors, a missed selection on the real exchange and an ideal selection missed by the real schedule program. [Pointwise simulation](TlsAuthentication/Foundations/GenMeterBridge.lean) makes both errors zero. The terminal games still require eligible programs. [The calibrated alternative](TlsAuthentication/Foundations/GenMeterReduction.lean) proves that a violation requires an unaffordable hash partition, a difficult generator decision or a single supported choice above twice its allowance with no such bridge. It does not construct the required programs for every attacker.
+
 ## Circuits for certificate, signing and record inputs
 
 | Reduction | Checked construction | What still needs proof |
@@ -256,6 +264,11 @@ open TlsAuthentication
 #print axioms Foundations.Generator.Machine.session_extended
 #print axioms Foundations.Generator.Machine.omission_failure
 #print axioms Foundations.Generator.Machine.session_failure
+#print axioms Foundations.Generator.Machine.stable_setup
+#print axioms Foundations.Generator.Machine.one_part
+#print axioms Foundations.Generator.Machine.calibrated_selection
+#print axioms Foundations.Generator.Machine.session_windows
+#print axioms Foundations.Generator.Machine.calibrated_session_or_heavy
 #print axioms Foundations.Authority.Packet.Fragments.packets_bound
 #print axioms Foundations.Signatures.Order.Source.chain
 #print axioms Foundations.Origins.SessionCut.Batch.adaptive_row

@@ -32,6 +32,8 @@ and selects an unissued certificate on a denied acceptance. Its general circuit 
 
 [The adaptive execution proofs](REDUCTIONS.md#what-is-checked-for-adaptive-executions) cover variable enrollment lengths, live signing replies and the first public record discrepancy. [The session inequality](TlsAuthentication/Foundations/SessionSealReduction.lean#L110) prices the remaining missed events. All four universal reductions remain open in [Conditional.lean](TlsAuthentication/Conditional.lean).
 
+[The metered replay](REDUCTIONS.md#what-the-draw-limit-buys) discharges the fresh-share replay condition for every capture within the example's 65,536-unit limit. [The remaining session cases](TlsAuthentication/Foundations/GenMeterReduction.lean) now identify a specific slot, share, group and suite whenever both the generator decision and the hash replays fit.
+
 ## Deployment witness
 
 [The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519
