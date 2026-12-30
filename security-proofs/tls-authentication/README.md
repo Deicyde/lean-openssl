@@ -19,6 +19,8 @@ initial client connection and an atomic, single-use server model.
 
 [CA replay and its work limit](AUTHORIZATION.md) explains the checked circuit construction,
 the lower bound for enumerating delivered inputs and the remaining authorization case.
+[The executable authority simulator](REDUCTIONS.md#authorization) reconstructs the Certificate body
+and selects an unissued certificate on a denied acceptance. Its general circuit cost remains open.
 
 [The recorder independence proof](TlsAuthentication/Foundations/RecordingIndependent.lean#L82) establishes the same measured risk for any two faithful recorders under the framing bound. [The four open reductions](REDUCTIONS.md) describe the new circuits, ideal exchange estimate and remaining work.
 
