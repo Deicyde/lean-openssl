@@ -48,3 +48,6 @@ public import TlsAuthentication.Foundations.DrawSourceRoute
 public import TlsAuthentication.Foundations.OfferSession
 public import TlsAuthentication.Foundations.SessionSourceChallenge
 public import TlsAuthentication.Foundations.SignSourceChain
+public import TlsAuthentication.Foundations.SignBitsReduction
+public import TlsAuthentication.Foundations.SignPassivePaid
+public import TlsAuthentication.Foundations.SignServiceCircuits
