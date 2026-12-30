@@ -22,7 +22,7 @@ the lower bound for enumerating delivered inputs and the remaining authorization
 
 [The recorder independence proof](TlsAuthentication/Foundations/RecordingIndependent.lean#L82) establishes the same measured risk for any two faithful recorders under the framing bound. [The four open reductions](REDUCTIONS.md) describe the new circuits, ideal exchange estimate and remaining work.
 
-[The signing compiler](REDUCTIONS.md#what-a-signing-player-must-compute) uses the verifier's 2,048-byte signature bound. Lean checks its cost and isolates the remaining bit computations on actual executions. The service interpreter and passive client replay cover parts of the input reconstruction.
+[The signing compiler](REDUCTIONS.md#what-a-signing-player-must-compute) uses the verifier's 2,048-byte signature bound. Lean checks its cost and isolates the remaining bit computations on actual executions. [Replay from public inputs and prior replies](REDUCTIONS.md#running-the-client-from-the-signing-games-inputs) recovers the next signing action and complete client log. The terminal decoder reconstructs the accepted fields from simulated API results and events. The general circuit bound is open.
 
 [The initial offer comparison](REDUCTIONS.md#from-a-captured-clienthello-to-the-exchange-game) covers the public random, session ID and private shares with one generator test. [The resulting bound](TlsAuthentication/Foundations/OfferSession.lean#L92) still depends on the recognition circuit fitting the work budget.
 
