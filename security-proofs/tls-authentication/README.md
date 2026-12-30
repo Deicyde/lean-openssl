@@ -34,6 +34,8 @@ and selects an unissued certificate on a denied acceptance. Its general circuit 
 
 [The metered replay](REDUCTIONS.md#what-the-draw-limit-buys) discharges the fresh-share replay condition for every capture within the example's 65,536-unit limit. [The remaining session cases](TlsAuthentication/Foundations/GenMeterReduction.lean) now identify a specific slot, share, group and suite whenever both the generator decision and the hash replays fit.
 
+[The field and transcript proofs](REDUCTIONS.md#pricing-the-certificate-and-transcript-programs) bound a Certificate message by 364 entries, characterize the signing comparison by a count of winning samples and implement the initial ClientHello query with no NAND gates. [The composition](TlsAuthentication/Foundations/GenHashAssembly.lean) still needs the four constructions. The admitted module remains outside the default build.
+
 ## Deployment witness
 
 [The one-slot experiment](WITNESS.md) instantiates the joint law, Ed25519

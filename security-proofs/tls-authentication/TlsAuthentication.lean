@@ -57,3 +57,4 @@ public import TlsAuthentication.Foundations.SignPacketHeader
 public import TlsAuthentication.Foundations.CaExecOffset
 public import TlsAuthentication.Foundations.GenExecReduction
 public import TlsAuthentication.Foundations.GenMeterReduction
+public import TlsAuthentication.Foundations.GenHashAssembly

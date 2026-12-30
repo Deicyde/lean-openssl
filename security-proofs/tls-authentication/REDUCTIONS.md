@@ -6,6 +6,31 @@ The distinction that matters is who chooses the program and when. A proof can ex
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
 
+## Pricing the certificate and transcript programs
+
+[The composition proof](TlsAuthentication/Foundations/GenHashAssembly.lean) checks the implication from the following constructions to the original six tasks, the original risk threshold and the completion predicate. It preserves the eight game premises, the deployment conditions and the supplied implementation interface. The construction proofs for arbitrary attackers are still missing. Neither the implication nor a successful build of the default target establishes the headline theorem.
+
+### Authorization by field position
+
+The [raw reader](TlsAuthentication/Foundations/CaBinRaw.lean) recovers the certificate vectors using their TLS length headers and skips the extensions. It does not have to select an issuer or run path building. The path proof identifies a winning vector among the returned values. The [BER argument](TlsAuthentication/Foundations/CaBinMinBer.lean) includes indefinite lengths. A [successful X.509 decode](TlsAuthentication/Foundations/CaBinMin.lean) needs at least 40 bytes. A 16,384-byte Certificate body spends four bytes on its outer framing and at least 45 bytes on each entry. Thus even with empty extension blocks there are at most 364 entries.
+
+* [Sorting by decreasing length](TlsAuthentication/Foundations/CaBinRank.lean) retains duplicates. At zero-based position i the maximum size is ⌊16,380 / (i + 1)⌋ − 5. For example the first two bounds are 16,375 and 8,185. Each of the 364 positions gets 45 programs, for a total of 16,380.
+* [Grouping by powers of two](TlsAuthentication/Foundations/CaBinCount.lean) preserves wire order inside each class. The first five classes are empty by the parser proof. [The remaining 921 positions](TlsAuthentication/Foundations/CaBinCompact.lean) can each use 17 programs, for a total of 15,657.
+
+[The program for a position](TlsAuthentication/Foundations/CaBinMass.lean) still has to recover the protected plaintext and compute its field from the original CA input within the game budget. Splitting the winning inputs into parts is free because all the programs are charged. [A violation](TlsAuthentication/Foundations/CaBinReduction.lean) would force an expensive position in **both** layouts for the same attacker and fixed advice. At every split of that position one part would have mass above the CA error and defeat every funded shared circuit and adaptive read allocation.
+
+### Signing by counting
+
+A [per-seed comparison](TlsAuthentication/Foundations/SignCountCover.lean) is equivalent to the old fixed-advice simulation allowing an injective rearrangement of signing tapes. For each seed compare distinct qualifying blocks against the blocks won by a single eligible player. [The aggregate calculation](TlsAuthentication/Foundations/SignCountWins.lean) instead counts distinct pairs consisting of a seed and its whole signing tape. The sampler gives these pairs equal weight.
+
+[The exact criterion](TlsAuthentication/Foundations/SignCountGoal.lean) for the original signature implication, uniformly in the signature error, is that some one eligible player has enough wins to cover every attacker's ordinary fresh-message probability after allowing the original worst overrun. Both sides are scaled to the number of seed and tape pairs. The maximizing player exists because the masses are bounded integers. The existence of a maximum gives no lower bound on its value. [The comparison for the other fresh-message branch](TlsAuthentication/Foundations/SignCountAggregate.lean) uses only its metered samples. These bounds are used separately.
+
+### Computing the transcript fields
+
+In each fixed section the public configuration and draw suffix agree. [Replay](TlsAuthentication/Foundations/GenHashQuestion.lean) connects that section to the actual client. [The ClientHello encoding](TlsAuthentication/Foundations/GenHashHello.lean) is constant before byte 6 and from byte 38 onward. Only the intervening 32 bytes come from the nonce challenge. [The first query](TlsAuthentication/Foundations/GenHashFixed.lean) therefore uses no logic gates. Its output addresses, payload and unused half still consume work.
+
+The [remaining two outputs](TlsAuthentication/Foundations/GenHashRound.lean) have separate circuit and width budgets. [The probability argument](TlsAuthentication/Foundations/GenHashAgreement.lean) applies to both signed omissions and session digest comparisons. It still needs the two final fields, an affordable decision on the generator replies, and the channel programs for session agreement. For larger draw limits, reproducing fresh-share retries can also require a separate proof.
+
 ## Running the client from the signing game's inputs
 
 [The next query](TlsAuthentication/Foundations/SignObsInput.lean#L51-L102) is a concrete function of the public packet and earlier oracle replies. The network program and independent advice stay fixed. [The decoder](TlsAuthentication/Foundations/SignRunPublic.lean) reads the configuration, key directory and certificates. [The simulator](TlsAuthentication/Foundations/SignObsPlan.lean) reconstructs server replies with the public service plan, fixed ephemeral tape and oracle answers. It runs the pinned client on a host reconstructed from the public time and the fixed grid of bytes. It receives no completed execution, server state or secret signing coins.
@@ -248,6 +273,16 @@ Run `lake build` from this package. [The checks](TlsAuthentication/Checks.lean) 
 import TlsAuthentication
 import TlsAuthentication.Conditional
 open TlsAuthentication
+#print axioms Foundations.Authority.Cut.decode_minimum
+#print axioms Foundations.Authority.Cut.source_count
+#print axioms Foundations.Authority.Machine.authorization_or_positions
+#print axioms Foundations.Signatures.TapeCount.goal_iff
+#print axioms Foundations.Generator.Machine.first_query
+#print axioms Foundations.Generator.Machine.final_parts
+#print axioms Foundations.Generator.Machine.session_read
+#print axioms Conditional.remaining_of_reads
+#print axioms Conditional.risk_of_reads
+#print axioms Conditional.complete_of_reads
 #print axioms Foundations.Authority.Packet.history_bound
 #print axioms Foundations.Signatures.Order.Online.compile_before_last
 #print axioms Foundations.Generator.Suffix.tail13
