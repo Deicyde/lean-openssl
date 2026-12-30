@@ -55,6 +55,24 @@ P(under-budget divergence)
 
 [The remaining event](TlsAuthentication/Foundations/OfferSession.lean#L62) retains the original signed flight and requires one of three outcomes. These are a digest discrepancy, fresh retry draws, or a changed Finished with a matching exchange result. The bound leaves open both the size of the recognition circuit for arbitrary programs and the probability of these outcomes. The 494,181 figure pays only for the requests.
 
+## Replaying both ClientHellos
+
+The [input reader](TlsAuthentication/Foundations/GenExecInput.lean) decodes the public input, credentials, service tape and individual draw replies. [The executor](TlsAuthentication/Foundations/GenExecOffer.lean#L45) feeds these replies to the pinned ClientHello builder. For a supported capture it obtains the exact initial bytes and a private state that runs on the recorded draw sequence. A stopped ideal schedule cannot supply a complete set of replies. On a [matching ideal input](TlsAuthentication/Foundations/GenExecSlice.lean#L59), the same bits reconstruct a client-facing service plan with the original branch and the same initial ClientHello. This result concerns the initial offer. It does not assert that a replacement host reproduces the rest of the client execution.
+
+### Choosing the requests
+
+Axiom's [configuration](../../spec/tls/Config.lean) permits two groups and requires at least one initial share. The [decoded extension lists](TlsAuthentication/Foundations/GenExecGroups.lean) contain exactly the configured entries in order. A [valid fresh retry](TlsAuthentication/Foundations/GenExecRetry.lean) must name a group that was advertised without a share. There is at most one such group, even with repeated entries. The generator program can therefore append the only possible fresh-share requests in advance. The [extended schedule](TlsAuthentication/Foundations/GenExecRoute.lean#L37) needs at most 431 requests and 13,824 bytes. Its instructions still cost at most 494,181 work units.
+
+A second request block in the game uses host part two. The real client might receive the retry in another call. [The prefix argument](TlsAuthentication/Foundations/GenExecFront.lean) preserves the initial replies even then. [The local check](TlsAuthentication/Foundations/GenExecQuiet.lean) runs the draws from the post-setup state and checks for zero additional host randomness. [Success suffices](TlsAuthentication/Foundations/GenExecReady.lean) to serve both blocks. No deployment assumption requires this check to pass.
+
+### Charging the comparisons
+
+* [The one-bit compiler](TlsAuthentication/Foundations/GenExecCost.lean) can use 4,900,000 shared gates and a decision tree of depth 15 with the universal resource bounds. At the example calibration it can use 2⁴⁷ shared gates and depth 44. [One explicit construction](TlsAuthentication/Foundations/GenExecPatterns.lean) chooses a set of wire positions for each positive key and shares duplicate clauses. Correct separation and price still need proofs for arbitrary programs.
+* [The nonce partition](TlsAuthentication/Foundations/GenExecSlice.lean#L40) fixes the independent deployment sample and the entire ideal suffix. The resulting set of admissible challenge values includes the constraints from the session ID and every initial key share. [Two hash players](TlsAuthentication/Foundations/GenExecDigest.lean) may divide these values, with a separate price check on each nonempty part. A signed omission costs at most the generator advantage plus twice the hash advantage **if** the decision and replays fit.
+* [The extended session proof](TlsAuthentication/Foundations/GenExecReduction.lean#L39) pays the failure component of the exchange game and reserves its distinguishing component for the channels. [The residual event](TlsAuthentication/Foundations/GenExecExclude.lean#L38) requires a changed Finished with an identified exchange, or a fresh retry with an actual difference in the extended input and a failed local check. [The remaining channels](TlsAuthentication/Foundations/GenExecChannel.lean#L34) must still handle these outcomes outside the mismatch and digest events.
+
+The [two failure theorems](TlsAuthentication/Foundations/GenExecReduction.lean#L58) give necessary conditions for exceeding the original bounds. They do not establish that every supported deployment admits affordable decision and hash circuits or the required channel simulations. All four general reductions in [Conditional.lean](TlsAuthentication/Conditional.lean) remain open.
+
 ## Circuits for certificate, signing and record inputs
 
 | Reduction | Checked construction | What still needs proof |
@@ -229,6 +247,15 @@ open TlsAuthentication
 #print axioms Foundations.Origins.SessionCut.Batch.Programs.residual
 #print axioms Foundations.Generator.offer_game
 #print axioms Foundations.Generator.Offer.session
+#print axioms Foundations.Generator.Machine.rebuild_sent
+#print axioms Foundations.Generator.Machine.linked_run
+#print axioms Foundations.Generator.Machine.retry_schedule
+#print axioms Foundations.Generator.Machine.extended_eligible
+#print axioms Foundations.Generator.Machine.compare_both
+#print axioms Foundations.Generator.Machine.classify_both
+#print axioms Foundations.Generator.Machine.session_extended
+#print axioms Foundations.Generator.Machine.omission_failure
+#print axioms Foundations.Generator.Machine.session_failure
 #print axioms Foundations.Authority.Packet.Fragments.packets_bound
 #print axioms Foundations.Signatures.Order.Source.chain
 #print axioms Foundations.Origins.SessionCut.Batch.adaptive_row

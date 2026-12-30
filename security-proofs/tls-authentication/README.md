@@ -28,6 +28,8 @@ and selects an unissued certificate on a denied acceptance. Its general circuit 
 
 [The initial offer comparison](REDUCTIONS.md#from-a-captured-clienthello-to-the-exchange-game) covers the public random, session ID and private shares with one generator test. [The resulting bound](TlsAuthentication/Foundations/OfferSession.lean#L92) still depends on the recognition circuit fitting the work budget.
 
+[The retry comparison](REDUCTIONS.md#replaying-both-clienthellos) determines the only possible fresh-share requests before sampling and accounts for the cost of the extended schedule. Its [session theorem](TlsAuthentication/Foundations/GenExecReduction.lean#L39) still requires affordable decision and hash circuits and the remaining channel simulations.
+
 [The adaptive execution proofs](REDUCTIONS.md#what-is-checked-for-adaptive-executions) cover variable enrollment lengths, live signing replies and the first public record discrepancy. [The session inequality](TlsAuthentication/Foundations/SessionSealReduction.lean#L110) prices the remaining missed events. All four universal reductions remain open in [Conditional.lean](TlsAuthentication/Conditional.lean).
 
 ## Deployment witness
