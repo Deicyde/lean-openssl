@@ -6,6 +6,34 @@ The distinction that matters is who chooses the program and when. A proof can ex
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
 
+## From a captured ClientHello to the exchange game
+
+The [offer comparison](TlsAuthentication/Foundations/OfferTransfer.lean#L68) uses one fixed query sequence for the first public random, the session ID and all the private key shares, including repeated groups. An eligible final instruction can test all those replies and the generator game's auxiliary input.
+
+* [The first connect](TlsAuthentication/Foundations/OfferPart.lean) contains every initial draw. A live suspension needs a new incoming message. No incoming message separates these draws. [Permuting the host rows](TlsAuthentication/Foundations/OfferSwap.lean#L33) therefore moves them together to row one and preserves the initial setup. This costs one generator advantage across all possible positions.
+* [The request list](TlsAuthentication/Foundations/OfferPrice.lean#L26) is common to all supported samples. It has at most 429 entries. Its instructions cost at most 494,181 units before the final test. [Failure handling](TlsAuthentication/Foundations/OfferMask.lean#L98) uses the real generator on a blank tape to determine how many requests succeed. The ideal game supplies the corresponding prefix of the replacement tape with the original framing, then a false bit per failed request.
+* [Decoding](TlsAuthentication/Foundations/OfferRead.lean#L56) proves that matching a complete real observation on the circuit wires identifies all its draw replies, even with zero-filled reads and variable input lengths. [Negotiation](TlsAuthentication/Foundations/OfferNegotiation.lean#L86) drops later certificate draws. [The selected exchange](TlsAuthentication/Foundations/OfferSelected.lean#L52) now identifies the actual two shares and shared secret in the changed-Finished case outside exchange failure, provided the retry did not generate a new share.
+
+[The session bound](TlsAuthentication/Foundations/OfferSession.lean#L92) constructs a specific recognition circuit. It stores the distinct full observations of the under-budget divergence event. If its [price](TlsAuthentication/Foundations/OfferTable.lean) fits, the bound is
+
+```text
+P(under-budget divergence)
+    ≤ P(remaining ideal event)
+      + 2 × slots × (shares + 1) × exchange advantage
+      + generator advantage.
+```
+
+[The remaining event](TlsAuthentication/Foundations/OfferSession.lean#L62) retains the original signed flight and requires one of three outcomes. These are a digest discrepancy, fresh retry draws, or a changed Finished with a matching exchange result. The bound leaves open both the size of the recognition circuit for arbitrary programs and the probability of these outcomes. The 494,181 figure pays only for the requests.
+
+## Circuits for certificate, signing and record inputs
+
+| Reduction | Checked construction | What still needs proof |
+| --- | --- | --- |
+| Authorization | [A certificate field spanning several rounds](TlsAuthentication/Foundations/CaSourcePackets.lean#L103) can have a split three-byte length header. The original issuance allowance pays for all 16,384 offsets. | The packet slices and wiring must be chosen from independent advice. Arbitrary encrypted certificate bodies still need a source. |
+| Signing | [Directory aliases](TlsAuthentication/Foundations/SignSourceAlias.lean#L46) preserve the signing response and state. [A disclosure](TlsAuthentication/Foundations/SignSourceActual.lean#L75) can be selected from a network round and [its payload wired into the next round](TlsAuthentication/Foundations/SignSourceChain.lean#L70). | The general player still needs to compute client and service replies, preserve variable offsets, and supply the terminal answer. |
+| Transcript binding | The initial offer comparison above retains the private draws. The [existing hash tests](TlsAuthentication/Foundations/DigestRecognition.lean) give a separate price for recognized digest evidence. | A uniform, affordable test still has to produce the transcript inputs for arbitrary omissions. |
+| Session agreement | [The reference preview](TlsAuthentication/Foundations/SessionSourcePreview.lean#L213) stops before the designated issuing reply. [Each ideal server-handshake expansion row](TlsAuthentication/Foundations/SessionSourceChallenge.lean#L48) yields the record requests with the replacement Finished key, independently of the reserved key and IV. | The preview uses the original path. The earlier game substitutions must preserve a suitable path, and an eligible final selector must succeed. |
+
 ## What is checked for adaptive executions
 
 The [session inequality](TlsAuthentication/Foundations/SessionSealReduction.lean#L110-L123) connects the new circuit proofs to the original deployment law. Fix a network program and an eligible generator test, two transcript players, and one [exchange and expansion program](TlsAuthentication/Foundations/SessionSealChannel.lean#L23-L35) for each channel guess. The game still supplies the keys. The programs must be selected from the independent parts of the draws.
@@ -146,7 +174,7 @@ The [constructed pair of programs](TlsAuthentication/Foundations/TranscriptObser
 
 The 48 covers both instruction halves and the final readout is charged once. [`draw_allowance`](TlsAuthentication/Foundations/DrawCapacity.lean#L89) keeps a given environment's deployment and work fixed and sets only the draw limit to `work / 24`. The resulting environment permits an abstract list of one-byte requests under the scalar meter even after charging 116 for setup. No eligible player can emit that whole list.
 
-This rules out a derivation from the two scalar budgets alone. There is no proof that an actual handshake makes those requests. A tighter bound on reachable traces, a less expensive simulation, or a different reduction could still suffice. The result supplies no counterexample to TLS authentication.
+[The actual trace bounds](TlsAuthentication/Foundations/DrawSourceBudget.lean#L125) exclude those one-byte requests. On a supported capture within the calibrated meter, [the complete route](TlsAuthentication/Foundations/DrawSourceRoute.lean#L26) uses at most 3,845 requests and 3,246,885 work units before readout. The route is chosen separately for each capture. A single program must still choose the later requests adaptively across captures.
 
 ## Checking the boundary
 
@@ -161,6 +189,12 @@ open TlsAuthentication
 #print axioms Foundations.Generator.Suffix.tail13
 #print axioms Foundations.Origins.SessionCut.Batch.actual
 #print axioms Foundations.Origins.SessionCut.Batch.Programs.residual
+#print axioms Foundations.Generator.offer_game
+#print axioms Foundations.Generator.Offer.session
+#print axioms Foundations.Authority.Packet.Fragments.packets_bound
+#print axioms Foundations.Signatures.Order.Source.chain
+#print axioms Foundations.Origins.SessionCut.Batch.adaptive_row
+#print axioms Targets.Recorder.DrawSource.calibrated_route
 #print axioms Foundations.Generator.transport_bound
 #print axioms Foundations.Origins.session_event_bound
 #print axioms Foundations.Recording.strong_risk_eq

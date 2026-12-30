@@ -22,6 +22,8 @@ the lower bound for enumerating delivered inputs and the remaining authorization
 
 [The recorder independence proof](TlsAuthentication/Foundations/RecordingIndependent.lean#L82) establishes the same measured risk for any two faithful recorders under the framing bound. [The four open reductions](REDUCTIONS.md) describe the new circuits, ideal exchange estimate and remaining work.
 
+[The initial offer comparison](REDUCTIONS.md#from-a-captured-clienthello-to-the-exchange-game) covers the public random, session ID and private shares with one generator test. [The resulting bound](TlsAuthentication/Foundations/OfferSession.lean#L92) still depends on the recognition circuit fitting the work budget.
+
 [The adaptive execution proofs](REDUCTIONS.md#what-is-checked-for-adaptive-executions) cover variable enrollment lengths, live signing replies and the first public record discrepancy. [The session inequality](TlsAuthentication/Foundations/SessionSealReduction.lean#L110) prices the remaining missed events. All four universal reductions remain open in [Conditional.lean](TlsAuthentication/Conditional.lean).
 
 ## Deployment witness

@@ -43,3 +43,8 @@ public import TlsAuthentication.Foundations.CaPacketHistory
 public import TlsAuthentication.Foundations.DrawSuffixMass
 public import TlsAuthentication.Foundations.SignOnlineLast
 public import TlsAuthentication.Foundations.SessionSealReduction
+public import TlsAuthentication.Foundations.CaSourcePackets
+public import TlsAuthentication.Foundations.DrawSourceRoute
+public import TlsAuthentication.Foundations.OfferSession
+public import TlsAuthentication.Foundations.SessionSourceChallenge
+public import TlsAuthentication.Foundations.SignSourceChain
