@@ -6,6 +6,42 @@ The distinction that matters is who chooses the program and when. A proof can ex
 
 [`complete_of_compilers`](TlsAuthentication/CircuitComposition.lean#L62-L68) checks a route to the original completion predicate for the actual recorder. It takes an existence witness and a builder of [four explicit circuit obligations](TlsAuthentication/CircuitComposition.lean#L25-L41) for every qualifying instance. The builder may use that instance's evidence. The proof reuses the same signing construction for signature and transcript, derives the CA result from the evaluated answer, and passes all four results into the existing composition proof. Neither the witness nor the general builder is supplied by this implication.
 
+## What is checked for adaptive executions
+
+The [session inequality](TlsAuthentication/Foundations/SessionSealReduction.lean#L110-L123) connects the new circuit proofs to the original deployment law. Fix a network program and an eligible generator test, two transcript players, and one [exchange and expansion program](TlsAuthentication/Foundations/SessionSealChannel.lean#L23-L35) for each channel guess. The game still supplies the keys. The programs must be selected from the independent parts of the draws.
+
+For each channel the proof charges at most
+
+```text
+1520 × record error
++ probability of an ideal expansion hit without a matching record test
++ probability of a successful ideal exchange hit missed by the real expansion test
+```
+
+If this sum fits the original two-direction allowance for that channel, Lean proves
+
+```text
+P(under-budget divergence)
+≤ sessionCost
+  + P(ideal generator hit outside exchange failure, with no hash or exchange hit)
+  + P(under-budget divergence missed by the real generator test).
+```
+
+The first extra probability uses the joint experiment. The second uses the deployment law. The [formal converse for an excessive event](TlsAuthentication/Foundations/SessionSealReduction.lean#L128) says that every choice of programs then exceeds some channel allowance or has positive total missed probability. A proof that suitable programs exist for arbitrary network executions is still needed.
+
+### Why 1520 is sufficient for one channel
+
+* On [an actual divergence](TlsAuthentication/Foundations/SessionAttemptsDecision.lean#L164), outside prefix discrepancies and exchange failure, the record selector commits to a fresh authenticated packet before the successful connect. The decision becomes fixed at a BIO write or a server output. Changing the write result or later history preserves it.
+* [The actual-key implication](TlsAuthentication/Foundations/SessionSealActual.lean#L28) connects a matching selector to the original record game's predicate. The traffic secret on this run may be correlated with the flight.
+* [The independent-key proof](TlsAuthentication/Foundations/SessionSealTest.lean#L104) constructs and charges up to 16 seal requests. One circuit reads the replies and chooses the sequence number and packet. The request bodies and selector may depend on everything outside the challenge interval, including the independent Finished key.
+* [The table proof](TlsAuthentication/Foundations/SessionSealSchedule.lean#L39) bounds the union over all adaptive expansion runs for a **fixed family of selectors**. The largest offered expansion reserve has 1520 bytes. One test per possible start position covers every row, including a cached answer. [The original attempt count](TlsAuthentication/Foundations/SessionSealReserve.lean#L70) already exceeds this charge. The proof does not grant a fresh selector chosen after reading the challenge key.
+
+### What changed for the other three reductions
+
+* **Authorization.** [The projected circuit](TlsAuthentication/Foundations/CaPacketTrial.lean) selects a field at a computed 14-bit offset in a 16 KiB window. [The history proof](TlsAuthentication/Foundations/CaPacketHistory.lean#L119) reads enrollment-dependent disclosure replies under a common wiring layout. [The selection bound](TlsAuthentication/Foundations/CaPacket.lean#L43) charges one CA error per layout and circuit used. Arbitrary server responses and encrypted client inputs still require coverage.
+* **Signing.** The [online compiler](TlsAuthentication/Foundations/SignOnline.lean) uses live replies. It charges all projected rounds, checks the exact CertificateVerify prefix and digest widths, and [discharges the last request](TlsAuthentication/Foundations/SignOnlineLast.lean#L61) because it is idle. The earlier digest and control bits and the final answer still need a uniform construction from visible registers.
+* **Transcript.** A [zero-byte follow-up](TlsAuthentication/Foundations/DrawSuffixRequest.lean) marks the end of the first reply. A [two-stage circuit](TlsAuthentication/Foundations/DrawSuffixRead.lean) recovers the nonce for arbitrary supported enrollment lengths. [The game proof](TlsAuthentication/Foundations/DrawSuffixGame.lean#L45) transfers any nonce predicate satisfying the gate charge. At calibration, if a signed-omission or divergence event exceeds its allowance, then for **each** 13-byte interval and **any** list of at most 2⁴⁰ candidate values, [more than 2⁻⁶⁴ probability remains outside that list](TlsAuthentication/Foundations/DrawSuffixMass.lean#L38-L78). This is a restriction on a possible excessive event. It leaves open a sufficiently dispersed event.
+
 ## What the new proofs remove
 
 [`remaining_of_cuts`](TlsAuthentication/Cuts.lean#L110-L129) constructs all six fields of the original contract from [explicit sufficient conditions](TlsAuthentication/Cuts.lean#L89-L99). It handles any faithful recorder. It uses neither the admitted module nor a replacement security game. The conditions still require proof for arbitrary eligible network programs. [Completion](TlsAuthentication/Cuts.lean#L131-L135) also requires a realizable deployment.
@@ -13,7 +49,7 @@ The distinction that matters is who chooses the program and when. A proof can ex
 | Reduction | What Lean now proves | What remains |
 | --- | --- | --- |
 | Authorization | The [selector](TlsAuthentication/Foundations/CaPathSelect.lean#L45) rebuilds the path from the plaintext Certificate body and finds the first child with a registered parent key. On a fresh denied acceptance, [that child's TBS is absent from the entire signing ledger](TlsAuthentication/Foundations/CaPathSelect.lean#L119-L130). The selection [ignores the issuance ledger](TlsAuthentication/Foundations/CaPathInventory.lean). | Recover a candidate from the inputs allowed in the CA experiment at the stated cost. The CA player sees no client plaintext trace. [Rewired rounds and issuer lists](TlsAuthentication/Foundations/CaPathMix.lean) can share the 16,384 charges. |
-| Signature | The two [fresh-message events](TlsAuthentication/Foundations/SignBranches.lean) use separate programs. One is for a binding flight and the other is for an omitted ServerHello. [Rewiring two network rounds](TlsAuthentication/Foundations/SignWire.lean) fits the budget. [Wins on other samples](TlsAuthentication/Foundations/SignBranchCellMass.lean) can cover missed mass. | Find suitable outputs for each fixed advice value, or cover the deficit. With a fixed past reply tape the register proof does not simulate every possible enrollment-dependent reply. [A failure of either estimate](TlsAuthentication/Foundations/SignBranchCell.lean#L40) isolates one advice value for that same branch. |
+| Signature | The two [fresh-message events](TlsAuthentication/Foundations/SignBranches.lean) use separate programs. One is for a binding flight and the other is for an omitted ServerHello. [Rewiring two network rounds](TlsAuthentication/Foundations/SignWire.lean) fits the budget. [Wins on other samples](TlsAuthentication/Foundations/SignBranchCellMass.lean) can cover missed mass. | Find suitable outputs for each fixed advice value, or cover the deficit. The online construction now permits variable replies and still needs the wire locations for all relevant inputs. [A failure of either estimate](TlsAuthentication/Foundations/SignBranchCell.lean#L40) isolates one advice value for that same branch. |
 | Transcript | [Failed generator replies cancel](TlsAuthentication/Foundations/DrawCancel.lean#L55-L88). [One round reads a decision bit](TlsAuthentication/Foundations/DrawReadout.lean) and [three rewired rounds produce the hash inputs](TlsAuthentication/Foundations/HashWire.lean). [A shared replay proof](TlsAuthentication/Foundations/DigestJoint.lean) handles signed omissions and both session prefix cases. The hash players may depend on all randomness independent of the challenge. | Construct a decision rule that covers enough real events and whose ideal positives have affordable evidence. [The one-player inequality](TlsAuthentication/Foundations/DigestCells.lean) leaves one hash allowance for misses. [Two players](TlsAuthentication/Foundations/DigestRecognition.lean) can divide the required evidence. Neither sees the fresh nonce when its circuit is chosen. |
 | Session | [The classification](TlsAuthentication/Foundations/SessionCutFlight.lean#L88) reduces divergence to a prefix digest discrepancy, an exchange failure or a new authenticated record. In the last case, [the first differing packet](TlsAuthentication/Foundations/SessionCutBound.lean#L61) in the accepted ledger has index below 16. This route needs no separate Finished comparison. | Connect the real adaptive execution to the independent exchange, schedule and record games within the work limit. The ledger index gives no count of earlier unsuccessful tests. The [original pricing](TlsAuthentication/Foundations/SessionCutPriceCases.lean) still includes the Finished allowance. |
 
@@ -117,8 +153,14 @@ This rules out a derivation from the two scalar budgets alone. There is no proof
 Run `lake build` from this package. [The checks](TlsAuthentication/Checks.lean) reject unexpected axioms in the registered deductions. The separate command `lake build +TlsAuthentication.Conditional:olean` builds the open module and reports four admissions. To see the dependency of the headline theorem, check the following in Lean.
 
 ```lean
+import TlsAuthentication
 import TlsAuthentication.Conditional
 open TlsAuthentication
+#print axioms Foundations.Authority.Packet.history_bound
+#print axioms Foundations.Signatures.Order.Online.compile_before_last
+#print axioms Foundations.Generator.Suffix.tail13
+#print axioms Foundations.Origins.SessionCut.Batch.actual
+#print axioms Foundations.Origins.SessionCut.Batch.Programs.residual
 #print axioms Foundations.Generator.transport_bound
 #print axioms Foundations.Origins.session_event_bound
 #print axioms Foundations.Recording.strong_risk_eq

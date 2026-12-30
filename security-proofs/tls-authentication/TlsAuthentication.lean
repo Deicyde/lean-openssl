@@ -39,3 +39,7 @@ public import TlsAuthentication.CalibratedCases
 public import TlsAuthentication.Witness.WindowSecurity
 public import TlsAuthentication.Cuts
 public import TlsAuthentication.Foundations.DigestCapacity
+public import TlsAuthentication.Foundations.CaPacketHistory
+public import TlsAuthentication.Foundations.DrawSuffixMass
+public import TlsAuthentication.Foundations.SignOnlineLast
+public import TlsAuthentication.Foundations.SessionSealReduction
