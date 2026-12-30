@@ -64,3 +64,4 @@ public import TlsAuthentication.Foundations.GenFullAssembly
 public import TlsAuthentication.Foundations.SignGatesAssembly
 public import TlsAuthentication.Foundations.SignGatesResidual
 public import TlsAuthentication.Foundations.SignStageHybrid
+public import TlsAuthentication.Foundations.SignLocateAssembly
