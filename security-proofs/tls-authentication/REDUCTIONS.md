@@ -132,6 +132,17 @@ A [remaining accepted execution](TlsAuthentication/Foundations/GenMeterCase.lean
 
 [One allowance](TlsAuthentication/Foundations/GenMeterSwitch.lean) pays for the successful exchange comparison, expansion and terminal games. The other can absorb two one-sided errors, a missed selection on the real exchange and an ideal selection missed by the real schedule program. [Pointwise simulation](TlsAuthentication/Foundations/GenMeterBridge.lean) makes both errors zero. The terminal games still require eligible programs. [The calibrated alternative](TlsAuthentication/Foundations/GenMeterReduction.lean) proves that a violation requires an unaffordable hash partition, a difficult generator decision or a single supported choice above twice its allowance with no such bridge. It does not construct the required programs for every attacker.
 
+### Retrying after an arbitrarily long setup
+
+[The session reduction](TlsAuthentication/Foundations/GenFullAgreement.lean) now covers every resource vector allowed by the original environment. It removes the separate `Reproducible` condition by changing which observations the generator test must classify. The earlier proof for the 65,536-unit limit remains available.
+
+1. [The encoded ClientHello](TlsAuthentication/Foundations/GenFullSizes.lean) bounds the combined list for the first offer and a possible fresh retry by 1,728 requests and 55,328 requested bytes. Each request fits one generator chunk. This argument uses the length of the extension vector, so it also counts duplicate groups.
+2. [A completed setup](TlsAuthentication/Foundations/GenFullInit.lean) has a primary generator and both children. A draw reading host randomness refreshes the primary and one child. [The other child](TlsAuthentication/Foundations/GenFullPost.lean) may then need one internal refresh. [The step proof](TlsAuthentication/Foundations/GenFullStep.lean) shows that the remaining requests in the two offers can run without another draw reading host randomness. A single draw may read many bytes.
+3. [The source row](TlsAuthentication/Foundations/GenFullIndex.lean) is found by running the schedule up to its first post-setup random-byte request. [The destination](TlsAuthentication/Foundations/GenFullDestination.lean) is row one if the initial offer needs that input, and row two otherwise. Both indices depend only on enrollment, initial state and the setup row. [Swapping them](TlsAuthentication/Foundations/GenFullGrid.lean) therefore preserves the original distribution. [The prefix proof](TlsAuthentication/Foundations/GenFullPrefix.lean) transfers the actual replies. When the initial offer needs no host input, [the observation equality](TlsAuthentication/Foundations/GenFullCoincide.lean) also covers stopped and failed retry queries.
+4. [The probability comparison](TlsAuthentication/Foundations/GenFullMove.lean) now uses positive examples which reproduce the actual retry whenever a fresh share was needed. This avoids demanding identical replies on every independently filled retry row. [The classification proof](TlsAuthentication/Foundations/GenFullClassify.lean) eliminates the earlier missing-retry case and reuses the same exchange and channel selection.
+
+[The outstanding session input](TlsAuthentication/Foundations/GenFullReduction.lean) still asks for a bounded test on the new labeled examples, the last transcript fields and channel simulations for the supported selections. The permutation is a distributional proof. It does not supply an oracle program that can decide membership in the set of positive examples. [The composition](TlsAuthentication/Foundations/GenFullAssembly.lean) shows exactly where these constructions, the CA readers, the signing counts and the omitted-transcript computation enter the original risk and completion statements.
+
 ## Circuits for certificate, signing and record inputs
 
 | Reduction | Checked construction | What still needs proof |
@@ -316,6 +327,12 @@ open TlsAuthentication
 #print axioms Foundations.Signatures.TapeCount.goal_iff
 #print axioms Foundations.Generator.Machine.first_query
 #print axioms Foundations.Generator.Machine.final_parts
+#print axioms Foundations.Generator.Machine.move_full
+#print axioms Foundations.Generator.Machine.compare_all_draws
+#print axioms Foundations.Generator.Machine.session_all_draws
+#print axioms Conditional.remaining_of_full_reads
+#print axioms Conditional.risk_of_full_reads
+#print axioms Conditional.complete_of_full_reads
 #print axioms Foundations.Generator.Machine.session_read
 #print axioms Conditional.remaining_of_reads
 #print axioms Conditional.risk_of_reads
